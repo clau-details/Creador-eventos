@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Crear y Administrar Eventos</title>
+<style>
+  :root {
+    --bg-grad: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 50%, #f8fafc 100%);
+    --surface: #ffffff;
+    --surface-2: #f0f9ff;
+    --border: #bae6fd;
+    --border-strong: #7dd3fc;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --accent-hover: #0369a1;
+    --accent-soft: #e0f2fe;
+    --accent-text: #075985;
+    --ok-bg: #dcfce7;
+    --ok-text: #166534;
+    --off-bg: #fef3c7;
+    --off-text: #92400e;
+    --err-bg: #fee2e2;
+    --err-text: #991b1b;
+    --shadow: 0 8px 24px rgba(2, 132, 199, 0.08);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-grad);
+    color: var(--text);
+    padding-bottom: 48px;
+  }
+
+  button, input, select, textarea { font-family: inherit; }
+
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+
+  .header-inner {
+    max-width: 1020px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .title-wrap h1 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--accent-text);
+  }
+
+  .title-wrap span {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-soft { background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--border); }
+  .btn-ghost { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: var(--err-bg); color: var(--err-text); }
+  .btn-sm { padding: 7px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+  .wrap {
+    max-width: 1020px;
+    margin: 16px auto 0;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .api-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .api-row label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--accent-text);
+  }
+
+  .api-row input {
+    flex: 1;
+    min-width: 220px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-2);
+    font-size: 0.86rem;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .toolbar input, .toolbar select {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 0.86rem;
+    background: #fff;
+  }
+
+  .toolbar input { flex: 1; min-width: 180px; }
+
+  .chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--accent-text);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+  }
+
+  .ev-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ev-img {
+    height: 145px;
+    background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ev-img img { width: 100%; height: 100%; object-fit: cover; }
+
+  .badges {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .b-tipo { background: #fff; color: var(--accent-text); border: 1px solid var(--border); }
+  .b-on { background: var(--ok-bg); color: var(--ok-text); }
+  .b-off { background: var(--off-bg); color: var(--off-text); }
+
+  .ev-body {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+  }
+
+  .ev-body h3 { margin: 0; font-size: 1rem; font-weight: 800; }
+  .ev-body p { margin: 0; font-size: 0.82rem; color: var(--muted); }
+
+  .ev-cfg {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 0.76rem;
+    color: var(--accent-text);
+  }
+
+  .ev-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: auto;
+    padding-top: 6px;
+  }
+
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 14px;
+  }
+
+  .modal-bg.show { display: flex; }
+
+  .modal-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 620px;
+    max-height: 92dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-top {
+    padding: 13px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-top h2 { margin: 0; font-size: 1rem; color: var(--accent-text); }
+
+  .modal-cnt {
+    padding: 14px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .row2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 0.76rem; font-weight: 700; color: var(--accent-text); }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 0.86rem;
+    background: #fff;
+  }
+  .field textarea { min-height: 68px; resize: vertical; }
+
+  .cfg-panel {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cfg-panel-title { font-size: 0.78rem; font-weight: 800; color: var(--accent-text); }
+
+  .modal-ft {
+    padding: 11px 16px;
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .nums-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+    gap: 6px;
+  }
+
+  .num-btn {
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .num-btn.reserved {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent-hover);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    z-index: 100;
+    transition: transform 0.22s ease;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.err { background: #b91c1c; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="title-wrap">
+      <h1>Gestor de Eventos</h1>
+      <span>Crear, editar, activar y configurar eventos</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-soft" id="btn-reload">↻ Recargar</button>
+      <button type="button" class="btn btn-primary" id="btn-create">+ Crear evento</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="card api-row">
+    <label for="api-base">Worker URL:</label>
+    <input type="text" id="api-base" value="https://eventos.soyjhonydival.workers.dev" />
+    <button type="button" class="btn btn-soft btn-sm" id="btn-save-url">Guardar</button>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <input type="search" id="q-search" placeholder="Buscar evento..." />
+      <select id="q-estado">
+        <option value="all">Todos</option>
+        <option value="1">Activos</option>
+        <option value="0">Inactivos</option>
+      </select>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="grid" id="grid">
+    <div class="card" style="text-align:center;color:var(--muted);">Cargando eventos...</div>
+  </div>
+</main>
+
+<!-- Modal Crear / Editar -->
+<div class="modal-bg" id="modal-ev">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div class="modal-top">
+      <h2 id="modal-ev-title">Crear evento</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="close-ev">✕</button>
+    </div>
+    <form class="modal-cnt" id="form-ev">
+      <input type="hidden" id="f-id" />
+      <div class="row2">
+        <div class="field">
+          <label for="f-titulo">Título *</label>
+          <input type="text" id="f-titulo" required placeholder="Nombre del evento" />
+        </div>
+        <div class="field">
+          <label for="f-tipo">Tipo</label>
+          <select id="f-tipo">
+            <option value="sorteo">sorteo</option>
+            <option value="rifa">rifa</option>
+            <option value="meta">meta</option>
+            <option value="premios">premios</option>
+            <option value="concurso">concurso</option>
+            <option value="presencial">presencial</option>
+            <option value="encuesta">encuesta</option>
+            <option value="lanzamiento">lanzamiento</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-desc">Descripción</label>
+        <textarea id="f-desc" placeholder="Descripción del evento"></textarea>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="f-premio">Premio</label>
+          <input type="text" id="f-premio" placeholder="Premio principal" />
+        </div>
+        <div class="field">
+          <label for="f-img">Imagen URL</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="f-img" placeholder="https://..." />
+            <button type="button" class="btn btn-soft btn-sm" id="btn-subir">Subir</button>
+            <input type="file" id="inp-file" accept="image/*" hidden />
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-reglas">Reglas</label>
+        <textarea id="f-reglas" placeholder="Reglas para participar"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="f-wa">Mensaje WhatsApp</label>
+        <input type="text" id="f-wa" placeholder="Mensaje predeterminado al abrir WhatsApp" />
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="f-inicio">Fecha inicio</label>
+          <input type="text" id="f-inicio" placeholder="2026-12-01T18:00" />
+        </div>
+        <div class="field">
+          <label for="f-fin">Fecha fin</label>
+          <input type="text" id="f-fin" placeholder="2026-12-31T23:59" />
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="f-orden">Orden</label>
+          <input type="number" id="f-orden" value="0" />
+        </div>
+        <div class="field">
+          <label for="f-activo">Activo</label>
+          <select id="f-activo">
+            <option value="1">1 - Activo</option>
+            <option value="0">0 - Inactivo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="cfg-panel" id="cfg-panel"></div>
+    </form>
+    <div class="modal-ft">
+      <button type="button" class="btn btn-ghost" id="cancel-ev">Cancelar</button>
+      <button type="submit" form="form-ev" class="btn btn-primary" id="submit-ev">Guardar evento</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Números Rifa -->
+<div class="modal-bg" id="modal-nums">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div class="modal-top">
+      <h2 id="nums-title">Números reservados</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="close-nums">✕</button>
+    </div>
+    <div class="modal-cnt">
+      <div class="nums-grid" id="nums-grid"></div>
+    </div>
+    <div class="modal-ft">
+      <button type="button" class="btn btn-ghost" id="cancel-nums">Cerrar</button>
+      <button type="button" class="btn btn-primary" id="save-nums">Guardar números</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const UPLOAD_ENDPOINT = "https://promo.soyjhonydival.workers.dev/upload";
+  const STORAGE_KEY = "eventos_admin_worker_url";
+  const TIPOS = ["all", "sorteo", "rifa", "meta", "premios", "concurso", "presencial", "encuesta", "lanzamiento"];
+
+  let items = [];
+  let activeTipo = "all";
+  let currentRifa = null;
+  let selectedNums = new Set();
+
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg, isErr = false) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.toggle("err", isErr);
+    t.classList.add("show");
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function esc(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getUrl() {
+    return ($("api-base").value || "").trim().replace(/\/+$/, "");
+  }
+
+  function getCfg(ev) {
+    if (ev && typeof ev.config === "object" && ev.config !== null) return ev.config;
+    if (ev && typeof ev.config_json === "string" && ev.config_json.trim()) {
+      try { return JSON.parse(ev.config_json); } catch { return {}; }
+    }
+    return {};
+  }
+
+  async function requestApi(path, opts = {}) {
+    const base = getUrl();
+    if (!base) throw new Error("Falta la URL del Worker");
+    const res = await fetch(base + path, {
+      method: opts.method || "GET",
+      headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+      body: opts.body
+    });
+    const text = await res.text();
+    let data = {};
+    try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text }; }
+    if (!res.ok) {
+      throw new Error(data.error || data.message || `HTTP ${res.status}`);
+    }
+    return data;
+  }
+
+  function renderChips() {
+    $("chips").innerHTML = TIPOS.map((tp) =>
+      `<button type="button" class="chip ${activeTipo === tp ? "active" : ""}" data-tp="${tp}">${tp === "all" ? "Todos" : tp}</button>`
+    ).join("");
+    $("chips").querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTipo = btn.dataset.tp;
+        renderChips();
+        renderList();
+      });
+    });
+  }
+
+  function summarizeCfg(ev) {
+    const c = getCfg(ev);
+    if (ev.tipo === "rifa") {
+      const total = c.total_numeros || 100;
+      const res = Array.isArray(c.reservados) ? c.reservados.length : 0;
+      return `Rifa · ${total} números · ${res} reservados · ${c.precio_numero || 0} ${c.moneda || "CUP"}`;
+    }
+    if (ev.tipo === "meta") return `Meta · ${c.meta_actual || 0} / ${c.meta_numero || 100}`;
+    if (ev.tipo === "premios") return `Premios · ${(c.premios || []).length} lugares`;
+    if (ev.tipo === "concurso") return `Concurso · Tema: ${c.tema || "-"}`;
+    if (ev.tipo === "presencial") return `Presencial · ${c.lugar || "-"}`;
+    if (ev.tipo === "encuesta") return `Encuesta · ${(c.opciones || []).length} opciones`;
+    if (ev.tipo === "lanzamiento") return `Lanzamiento · ${c.fecha_lanzamiento || "-"}`;
+    return ev.premio ? `Premio: ${ev.premio}` : "Sorteo";
+  }
+
+  function renderList() {
+    const q = ($("q-search").value || "").trim().toLowerCase();
+    const st = $("q-estado").value;
+    const filtered = items.filter((ev) => {
+      const act = ev.activo ? "1" : "0";
+      if (activeTipo !== "all" && ev.tipo !== activeTipo) return false;
+      if (st !== "all" && act !== st) return false;
+      if (q && !`${ev.titulo || ""} ${ev.descripcion || ""} ${ev.premio || ""}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      $("grid").innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">No hay eventos para mostrar.</div>`;
+      return;
+    }
+
+    $("grid").innerHTML = filtered.map((ev) => {
+      const on = Boolean(ev.activo);
+      return `
+        <article class="ev-card">
+          <div class="ev-img">
+            ${ev.imagen_url ? `<img src="${esc(ev.imagen_url)}" alt="${esc(ev.titulo)}" />` : `<span style="font-size:2rem;color:var(--accent);">★</span>`}
+            <div class="badges">
+              <span class="badge b-tipo">${esc(ev.tipo)}</span>
+              <span class="badge ${on ? "b-on" : "b-off"}">${on ? "Activo" : "Inactivo"}</span>
+            </div>
+          </div>
+          <div class="ev-body">
+            <h3>${esc(ev.titulo)}</h3>
+            <p>${esc(ev.descripcion || "Sin descripción")}</p>
+            <div class="ev-cfg">${esc(summarizeCfg(ev))}</div>
+            <div class="ev-actions">
+              <button type="button" class="btn btn-soft btn-sm" data-edit="${ev.id}">Editar</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-act="${ev.id}">${on ? "Desactivar" : "Activar"}</button>
+              ${ev.tipo === "rifa" ? `<button type="button" class="btn btn-soft btn-sm" data-nums="${ev.id}">Números</button>` : ""}
+              <button type="button" class="btn btn-danger btn-sm" data-del="${ev.id}">Eliminar</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    $("grid").querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => openForm(items.find((x) => x.id === Number(b.dataset.edit)))));
+    $("grid").querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => toggleActive(Number(b.dataset.act))));
+    $("grid").querySelectorAll("[data-nums]").forEach((b) => b.addEventListener("click", () => openNums(items.find((x) => x.id === Number(b.dataset.nums)))));
+    $("grid").querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => removeEv(Number(b.dataset.del))));
+  }
+
+  function renderCfgPanel(tipo, c = {}) {
+    const p = $("cfg-panel");
+    if (tipo === "rifa") {
+      p.innerHTML = `
+        <div class="cfg-panel-title">Configuración de Rifa</div>
+        <div class="row2">
+          <div class="field"><label>Total números</label><input type="number" id="c-total" value="${esc(c.total_numeros ?? 100)}" /></div>
+          <div class="field"><label>Precio número</label><input type="number" id="c-precio" value="${esc(c.precio_numero ?? 500)}" /></div>
+          <div class="field"><label>Moneda</label><input type="text" id="c-moneda" value="${esc(c.moneda ?? "CUP")}" /></div>
+        </div>
+        <div class="field"><label>Reservados (coma)</label><input type="text" id="c-res" value="${esc((c.reservados || []).join(", "))}" placeholder="3, 12, 47" /></div>
+      `;
+    } else if (tipo === "meta") {
+      p.innerHTML = `
+        <div class="cfg-panel-title">Configuración de Meta</div>
+        <div class="row2">
+          <div class="field"><label>Meta número</label><input type="number" id="c-mnum" value="${esc(c.meta_numero ?? 100)}" /></div>
+          <div class="field"><label>Meta actual</label><input type="number" id="c-mact" value="${esc(c.meta_actual ?? 0)}" /></div>
+        </div>
+      `;
+    } else if (tipo === "premios") {
+      const premios = Array.isArray(c.premios) && c.premios.length ? c.premios : [{ pos: 1, desc: "" }, { pos: 2, desc: "" }];
+      p.innerHTML = `
+        <div class="cfg-panel-title">Múltiples premios</div>
+        <div id="c-premios-wrap" style="display:flex;flex-direction:column;gap:6px;">
+          ${premios.map((pr, i) => `<div style="display:flex;gap:6px;"><input type="number" class="pr-pos" style="width:72px;" value="${esc(pr.pos ?? i + 1)}" /><input type="text" class="pr-desc" value="${esc(pr.desc || "")}" placeholder="Premio ${i + 1}" /></div>`).join("")}
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" id="add-pr">+ Agregar premio</button>
+      `;
+      $("add-pr").addEventListener("click", () => {
+        const idx = $("c-premios-wrap").children.length + 1;
+        const div = document.createElement("div");
+        div.style.cssText = "display:flex;gap:6px;";
+        div.innerHTML = `<input type="number" class="pr-pos" style="width:72px;" value="${idx}" /><input type="text" class="pr-desc" placeholder="Premio ${idx}" />`;
+        $("c-premios-wrap").appendChild(div);
+      });
+    } else if (tipo === "concurso") {
+      p.innerHTML = `
+        <div class="cfg-panel-title">Configuración de Concurso</div>
+        <div class="row2">
+          <div class="field"><label>Tema</label><input type="text" id="c-tema" value="${esc(c.tema || "")}" /></div>
+          <div class="field"><label>Tipo envío</label><input type="text" id="c-envio" value="${esc(c.tipo_envio || "foto")}" /></div>
+        </div>
+      `;
+    } else if (tipo === "presencial") {
+      p.innerHTML = `
+        <div class="cfg-panel-title">Evento Presencial</div>
+        <div class="row2">
+          <div class="field"><label>Fecha y hora</label><input type="text" id="c-fh" value="${esc(c.fecha_hora || "")}" placeholder="2026-12-25T18:00" /></div>
+          <div class="field"><label>Lugar</label><input type="text" id="c-lugar" value="${esc(c.lugar || "")}" /></div>
+        </div>
+        <div class="field"><label>Enlace mapa</label><input type="text" id="c-mapa" value="${esc(c.direccion_mapa || "")}" /></div>
+      `;
+    } else if (tipo === "encuesta") {
+      const ops = Array.isArray(c.opciones) && c.opciones.length ? c.opciones : [{ id: 1, texto: "" }, { id: 2, texto: "" }];
+      p.innerHTML = `
+        <div class="cfg-panel-title">Opciones de Encuesta</div>
+        <div id="c-ops-wrap" style="display:flex;flex-direction:column;gap:6px;">
+          ${ops.map((o, i) => `<input type="text" class="op-txt" data-oid="${esc(o.id ?? i + 1)}" value="${esc(o.texto || "")}" placeholder="Opción ${i + 1}" />`).join("")}
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" id="add-op">+ Agregar opción</button>
+      `;
+      $("add-op").addEventListener("click", () => {
+        const nextId = $("c-ops-wrap").children.length + 1;
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "op-txt";
+        inp.dataset.oid = String(nextId);
+        inp.placeholder = `Opción ${nextId}`;
+        $("c-ops-wrap").appendChild(inp);
+      });
+    } else if (tipo === "lanzamiento") {
+      p.innerHTML = `
+        <div class="cfg-panel-title">Cuenta Regresiva Lanzamiento</div>
+        <div class="row2">
+          <div class="field"><label>Fecha lanzamiento</label><input type="text" id="c-flanz" value="${esc(c.fecha_lanzamiento || "")}" placeholder="2026-12-01T00:00:00Z" /></div>
+          <div class="field"><label>Producto ID</label><input type="text" id="c-pid" value="${esc(c.producto_id || "")}" /></div>
+        </div>
+      `;
+    } else {
+      p.innerHTML = `<div class="cfg-panel-title">Sorteo</div><div style="font-size:0.8rem;color:var(--muted);">Configuración simple (config_json = null).</div>`;
+    }
+  }
+
+  function readCfgPanel(tipo) {
+    if (tipo === "rifa") {
+      return {
+        total_numeros: Number($("c-total")?.value || 100),
+        precio_numero: Number($("c-precio")?.value || 0),
+        moneda: ($("c-moneda")?.value || "CUP").trim(),
+        reservados: ($("c-res")?.value || "").split(",").map((x) => Number(x.trim())).filter((n) => Number.isInteger(n) && n > 0)
+      };
+    }
+    if (tipo === "meta") {
+      return { meta_numero: Number($("c-mnum")?.value || 100), meta_actual: Number($("c-mact")?.value || 0) };
+    }
+    if (tipo === "premios") {
+      const premios = Array.from(document.querySelectorAll("#c-premios-wrap > div")).map((row, idx) => ({
+        pos: Number(row.querySelector(".pr-pos")?.value || idx + 1),
+        desc: (row.querySelector(".pr-desc")?.value || "").trim()
+      })).filter((x) => x.desc);
+      return { premios };
+    }
+    if (tipo === "concurso") {
+      return { tema: ($("c-tema")?.value || "").trim(), tipo_envio: ($("c-envio")?.value || "foto").trim() };
+    }
+    if (tipo === "presencial") {
+      return { fecha_hora: ($("c-fh")?.value || "").trim(), lugar: ($("c-lugar")?.value || "").trim(), direccion_mapa: ($("c-mapa")?.value || "").trim() };
+    }
+    if (tipo === "encuesta") {
+      const opciones = Array.from(document.querySelectorAll("#c-ops-wrap .op-txt")).map((inp, idx) => ({
+        id: Number(inp.dataset.oid || idx + 1),
+        texto: (inp.value || "").trim()
+      })).filter((o) => o.texto);
+      return { opciones };
+    }
+    if (tipo === "lanzamiento") {
+      return { fecha_lanzamiento: ($("c-flanz")?.value || "").trim(), producto_id: ($("c-pid")?.value || "").trim() || null };
+    }
+    return null;
+  }
+
+  function openForm(ev = null) {
+    $("modal-ev-title").textContent = ev ? "Editar evento" : "Crear evento";
+    $("f-id").value = ev ? ev.id : "";
+    $("f-titulo").value = ev ? ev.titulo || "" : "";
+    $("f-tipo").value = ev ? ev.tipo || "sorteo" : "sorteo";
+    $("f-desc").value = ev ? ev.descripcion || "" : "";
+    $("f-premio").value = ev ? ev.premio || "" : "";
+    $("f-img").value = ev ? ev.imagen_url || "" : "";
+    $("f-reglas").value = ev ? ev.reglas || "" : "";
+    $("f-wa").value = ev ? ev.whatsapp_mensaje || "" : "";
+    $("f-inicio").value = ev ? ev.fecha_inicio || "" : "";
+    $("f-fin").value = ev ? ev.fecha_fin || "" : "";
+    $("f-orden").value = ev ? ev.orden ?? 0 : 0;
+    $("f-activo").value = ev ? (ev.activo ? "1" : "0") : "1";
+    renderCfgPanel($("f-tipo").value, ev ? getCfg(ev) : {});
+    $("modal-ev").classList.add("show");
+    setTimeout(() => $("f-titulo").focus(), 40);
+  }
+
+  function closeForm() { $("modal-ev").classList.remove("show"); }
+
+  function openNums(ev) {
+    if (!ev) return;
+    currentRifa = ev;
+    const c = getCfg(ev);
+    const total = Math.min(Number(c.total_numeros || 100), 500);
+    selectedNums = new Set((c.reservados || []).map(Number));
+    $("nums-title").textContent = `Reservados · ${ev.titulo}`;
+    $("nums-grid").innerHTML = "";
+    for (let i = 1; i <= total; i++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `num-btn ${selectedNums.has(i) ? "reserved" : ""}`;
+      btn.textContent = i;
+      btn.addEventListener("click", () => {
+        if (selectedNums.has(i)) { selectedNums.delete(i); btn.classList.remove("reserved"); }
+        else { selectedNums.add(i); btn.classList.add("reserved"); }
+      });
+      $("nums-grid").appendChild(btn);
+    }
+    $("modal-nums").classList.add("show");
+  }
+
+  function closeNums() { $("modal-nums").classList.remove("show"); currentRifa = null; }
+
+  async function saveNums() {
+    if (!currentRifa) return;
+    const c = getCfg(currentRifa);
+    c.reservados = Array.from(selectedNums).sort((a, b) => a - b);
+    try {
+      $("save-nums").disabled = true;
+      await requestApi(`/eventos/${currentRifa.id}`, { method: "PUT", body: JSON.stringify({ config_json: c }) });
+      showToast("Números guardados");
+      closeNums();
+      await loadAll();
+    } catch (err) {
+      showToast(err.message, true);
+    } finally {
+      $("save-nums").disabled = false;
+    }
+  }
+
+  async function toggleActive(id) {
+    const ev = items.find((x) => x.id === id);
+    if (!ev) return;
+    try {
+      await requestApi(`/eventos/${id}`, { method: "PUT", body: JSON.stringify({ activo: ev.activo ? 0 : 1 }) });
+      showToast("Estado actualizado");
+      await loadAll();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  }
+
+  async function removeEv(id) {
+    if (!confirm("¿Eliminar este evento?")) return;
+    try {
+      await requestApi(`/eventos/${id}`, { method: "DELETE" });
+      showToast("Evento eliminado");
+      await loadAll();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  }
+
+  async function loadAll() {
+    try {
+      const data = await requestApi("/eventos?all=1");
+      items = Array.isArray(data.eventos) ? data.eventos : (Array.isArray(data) ? data : []);
+      renderList();
+    } catch (err) {
+      $("grid").innerHTML = `<div class="card" style="color:var(--err-text);">${esc(err.message)}</div>`;
+    }
+  }
+
+  $("form-ev").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = $("f-id").value;
+    const tipo = $("f-tipo").value;
+    const payload = {
+      titulo: $("f-titulo").value.trim(),
+      tipo,
+      descripcion: $("f-desc").value.trim() || null,
+      premio: $("f-premio").value.trim() || null,
+      imagen_url: $("f-img").value.trim() || null,
+      reglas: $("f-reglas").value.trim() || null,
+      whatsapp_mensaje: $("f-wa").value.trim() || null,
+      fecha_inicio: $("f-inicio").value.trim() || null,
+      fecha_fin: $("f-fin").value.trim() || null,
+      orden: Number($("f-orden").value || 0),
+      activo: Number($("f-activo").value),
+      config_json: readCfgPanel(tipo)
+    };
+
+    try {
+      $("submit-ev").disabled = true;
+      if (id) {
+        await requestApi(`/eventos/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+        showToast("Evento actualizado");
+      } else {
+        await requestApi("/eventos", { method: "POST", body: JSON.stringify(payload) });
+        showToast("Evento creado");
+      }
+      closeForm();
+      await loadAll();
+    } catch (err) {
+      showToast(err.message, true);
+    } finally {
+      $("submit-ev").disabled = false;
+    }
+  });
+
+  $("f-tipo").addEventListener("change", () => renderCfgPanel($("f-tipo").value, {}));
+  $("btn-create").addEventListener("click", () => openForm(null));
+  $("btn-reload").addEventListener("click", loadAll);
+  $("close-ev").addEventListener("click", closeForm);
+  $("cancel-ev").addEventListener("click", closeForm);
+  $("close-nums").addEventListener("click", closeNums);
+  $("cancel-nums").addEventListener("click", closeNums);
+  $("save-nums").addEventListener("click", saveNums);
+  $("q-search").addEventListener("input", renderList);
+  $("q-estado").addEventListener("change", renderList);
+
+  $("btn-save-url").addEventListener("click", () => {
+    try { localStorage.setItem(STORAGE_KEY, getUrl()); } catch {}
+    showToast("URL guardada");
+    loadAll();
+  });
+
+  $("btn-subir").addEventListener("click", () => $("inp-file").click());
+  $("inp-file").addEventListener("change", async () => {
+    const file = $("inp-file").files[0];
+    if (!file) return;
+    try {
+      showToast("Subiendo imagen...");
+      const fd = new FormData();
+      fd.append("imagen", file);
+      const res = await fetch(UPLOAD_ENDPOINT, { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok || !data.url) throw new Error(data.error || "Error al subir");
+      $("f-img").value = data.url;
+      showToast("Imagen subida");
+    } catch (err) {
+      showToast(err.message, true);
+    } finally {
+      $("inp-file").value = "";
+    }
+  });
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) $("api-base").value = saved;
+  } catch {}
+
+  renderChips();
+  loadAll();
+})();
+</script>
+</body>
+</html>

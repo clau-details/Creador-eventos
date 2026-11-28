@@ -428,6 +428,7 @@
   }
   .dot.free { background: #fff; }
   .dot.taken { background: var(--accent); border-color: var(--accent-hover); }
+  .dot.sel { background: #fde68a; border-color: #f59e0b; }
 
   .res-num {
     height: 36px;
@@ -440,12 +441,30 @@
     font-weight: 700;
     font-size: 0.78rem;
     color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.08s ease, background 0.12s ease;
   }
+  .res-num:active { transform: scale(0.94); }
 
   .res-num.taken {
     background: var(--accent);
     color: #fff;
     border-color: var(--accent-hover);
+  }
+
+  .res-num.selected {
+    outline: 3px solid #f59e0b;
+    outline-offset: -1px;
+  }
+
+  .nums-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
   }
 
   .op-row { display: flex; flex-direction: column; gap: 4px; }
@@ -964,6 +983,10 @@
   let partTab = "pendiente";
   let partSearch = "";
 
+  // Estado del grid de números en resultados de rifa
+  let resSelectedNums = new Set();
+  let resRifaEvent = null;
+
   const $ = (id) => document.getElementById(id);
 
   // ============ TOAST ============
@@ -1079,7 +1102,10 @@
     if (ev.tipo === "rifa") {
       const total = Number(c.total_numeros || 100);
       const res = Array.isArray(c.reservados) ? c.reservados.length : 0;
-      return `Rifa · ${total} números · ${res} reservados · ${c.precio_numero || 0} ${c.moneda || "CUP"}`;
+      const g = c.ganador && typeof c.ganador === "object" && c.ganador.numero != null
+        ? ` · 🏆 Núm. ${c.ganador.numero}`
+        : "";
+      return `Rifa · ${total} números · ${res} reservados · ${c.precio_numero || 0} ${c.moneda || "CUP"}${g}`;
     }
     if (ev.tipo === "sorteo") {
       const { pending, aprob, total } = resumenParticipantes(c);
@@ -1138,6 +1164,9 @@
       const pendingBadge = pending > 0
         ? `<span class="badge b-pending" title="Participantes pendientes">${pending} pend.</span>`
         : "";
+      const rifaGanadorBadge = (ev.tipo === "rifa" && c.ganador && typeof c.ganador === "object" && c.ganador.numero != null)
+        ? `<span class="badge" style="background:#dcfce7;color:#166534;">🏆 Núm. ${esc(c.ganador.numero)}</span>`
+        : "";
       return `
         <article class="ev-card">
           <div class="ev-img">
@@ -1151,7 +1180,7 @@
             <h3>${esc(ev.titulo)}</h3>
             <p>${esc(ev.descripcion || "Sin descripción")}</p>
             <div class="ev-cfg">${esc(summarizeCfg(ev))}</div>
-            ${pending > 0 ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${pendingBadge}</div>` : ""}
+            ${pending > 0 || rifaGanadorBadge ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${pendingBadge}${rifaGanadorBadge}</div>` : ""}
             ${upd}
             <div class="ev-actions">
               ${muestraResultados(ev.tipo) ? `<button type="button" class="btn btn-primary btn-sm" data-res="${ev.id}">📊 Resultados</button>` : ""}
@@ -1188,6 +1217,8 @@
     currentResVotos = null;
     partTab = "pendiente";
     partSearch = "";
+    resSelectedNums = new Set();
+    resRifaEvent = null;
     $("res-title").textContent = `Resultados · ${ev.titulo}`;
     $("res-body").innerHTML = `<div class="empty-msg">Cargando resultados...</div>`;
     $("modal-res").classList.add("show");
@@ -1252,6 +1283,11 @@
       const disponibles = total - reservadosSet.size;
       const recaudado = reservadosSet.size * precio;
 
+      resRifaEvent = ev;
+
+      // Caja de ganador de rifa
+      html += renderGanadorRifaBox(c);
+
       html += `
         <div class="stats-grid">
           <div class="stat-box"><div class="num">${total}</div><div class="lbl">Total</div></div>
@@ -1262,8 +1298,17 @@
         <div class="legend">
           <span><i class="dot free"></i> Disponible</span>
           <span><i class="dot taken"></i> Reservado</span>
+          <span><i class="dot sel"></i> Seleccionado</span>
         </div>
         <div class="nums-grid" id="res-nums"></div>
+        <div class="nums-actions">
+          <button type="button" class="btn btn-ok btn-sm" id="res-ocupar">✅ Ocupar seleccionados</button>
+          <button type="button" class="btn btn-warn btn-sm" id="res-desocupar">🔓 Desocupar seleccionados</button>
+          <button type="button" class="btn btn-primary btn-sm" id="res-guardar">💾 Guardar cambios</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="res-limpiar">✖ Limpiar selección</button>
+          <button type="button" class="btn btn-primary btn-sm" id="res-anunciar" style="margin-left:auto;">🏆 Anunciar ganador</button>
+          ${c.ganador ? `<button type="button" class="btn btn-danger btn-sm" id="res-quitar-ganador">🗑 Quitar ganador</button>` : ""}
+        </div>
       `;
       body.innerHTML = html;
 
@@ -1272,8 +1317,25 @@
         const d = document.createElement("div");
         d.className = "res-num" + (reservadosSet.has(i) ? " taken" : "");
         d.textContent = i;
+        d.dataset.num = String(i);
+        d.addEventListener("click", () => {
+          if (resSelectedNums.has(i)) resSelectedNums.delete(i);
+          else resSelectedNums.add(i);
+          d.classList.toggle("selected", resSelectedNums.has(i));
+        });
         grid.appendChild(d);
       }
+
+      // Wire acciones de la rifa
+      $("res-ocupar")?.addEventListener("click", () => aplicarLoteNumeros("ocupar"));
+      $("res-desocupar")?.addEventListener("click", () => aplicarLoteNumeros("desocupar"));
+      $("res-guardar")?.addEventListener("click", () => guardarNumerosRifa());
+      $("res-limpiar")?.addEventListener("click", () => {
+        resSelectedNums.clear();
+        grid.querySelectorAll(".res-num.selected").forEach(el => el.classList.remove("selected"));
+      });
+      $("res-anunciar")?.addEventListener("click", () => anunciarGanadorRifa(ev));
+      $("res-quitar-ganador")?.addEventListener("click", () => quitarGanadorRifa(ev));
       return;
     }
 
@@ -1423,7 +1485,7 @@
     body.innerHTML = `<div class="empty-msg">Este tipo de evento no tiene resultados configurables.</div>`;
   }
 
-  // ============ Caja ganador ============
+  // ============ Caja ganador (sorteo/concurso) ============
   function renderGanadorBox(ganador, ganadorNombre, c) {
     if (!ganadorNombre) {
       return `
@@ -1449,6 +1511,26 @@
     `;
   }
 
+  // ============ Caja ganador (rifa) ============
+  function renderGanadorRifaBox(c) {
+    const g = c.ganador;
+    if (!g || typeof g !== "object" || g.numero == null) {
+      return `
+        <div class="ganador-box">
+          <div class="title">🏆 Número ganador</div>
+          <div class="empty">Aún no se ha anunciado un número ganador.</div>
+        </div>
+      `;
+    }
+    return `
+      <div class="ganador-box">
+        <div class="title">🏆 Número ganador</div>
+        <div class="name">Número ${esc(String(g.numero))}</div>
+        <div class="sub">Anunciado manualmente (lotería del barrio)</div>
+      </div>
+    `;
+  }
+
   // ============ UI de participantes (tabs) ============
   function renderParticipantesUI(ev, c, participantes, opts = {}) {
     const { mostrarSorteo } = opts;
@@ -1457,7 +1539,6 @@
     const aprob = participantes.filter(p => p.estado === "aprobado");
     const rech = participantes.filter(p => p.estado === "rechazado");
 
-    // Filtrar por búsqueda dentro de cada tab
     const q = partSearch.trim().toLowerCase();
     const filtrar = (arr) => arr.filter(p => {
       if (!q) return true;
@@ -1546,7 +1627,6 @@
       html += `</div>`;
     }
 
-    // Botón sortear
     if (mostrarSorteo !== false) {
       const puedeSortear = aprob.length > 0;
       html += `
@@ -1568,7 +1648,6 @@
     const body = $("res-body");
     const c = getCfg(ev);
 
-    // Tabs
     body.querySelectorAll(".tab[data-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         partTab = btn.dataset.tab;
@@ -1576,13 +1655,11 @@
       });
     });
 
-    // Search
     const search = body.querySelector("#part-search");
     if (search) {
       search.addEventListener("input", (e) => {
         partSearch = e.target.value;
         renderResults(ev, currentResVotos);
-        // Refocus
         setTimeout(() => {
           const s = $("res-body").querySelector("#part-search");
           if (s) {
@@ -1593,7 +1670,6 @@
       });
     }
 
-    // Agregar manual
     const addBtn = body.querySelector("#add-part-btn");
     if (addBtn) {
       addBtn.addEventListener("click", async () => {
@@ -1611,39 +1687,32 @@
       });
     }
 
-    // Aprobar
     body.querySelectorAll("[data-aprobar]").forEach((b) => {
       b.addEventListener("click", () => cambiarEstadoParticipante(ev, b.dataset.aprobar, "aprobado"));
     });
 
-    // Rechazar
     body.querySelectorAll("[data-rechazar]").forEach((b) => {
       b.addEventListener("click", () => cambiarEstadoParticipante(ev, b.dataset.rechazar, "rechazado"));
     });
 
-    // Volver a pendiente
     body.querySelectorAll("[data-pendiente]").forEach((b) => {
       b.addEventListener("click", () => cambiarEstadoParticipante(ev, b.dataset.pendiente, "pendiente"));
     });
 
-    // Eliminar
     body.querySelectorAll("[data-eliminar]").forEach((b) => {
       b.addEventListener("click", () => eliminarParticipante(ev, b.dataset.eliminar));
     });
 
-    // Sortear
     const btnSortear = body.querySelector("#btn-sortear");
     if (btnSortear) {
       btnSortear.addEventListener("click", () => sortearGanador(ev));
     }
 
-    // Exportar
     const btnExp = body.querySelector("#btn-export-participantes");
     if (btnExp) {
       btnExp.addEventListener("click", () => exportarParticipantesCsv(ev));
     }
 
-    // Quitar ganador
     const btnBorrarG = body.querySelector("#btn-borrar-ganador");
     if (btnBorrarG) {
       btnBorrarG.addEventListener("click", () => quitarGanador(ev));
@@ -1684,14 +1753,12 @@
     const c = getCfg(ev);
     const participantes = Array.isArray(c.participantes) ? c.participantes : [];
 
-    // Anti-duplicado por contacto
     const dup = participantes.find(p => (p.contacto || "").toLowerCase() === contacto.toLowerCase());
     if (dup) {
       showToast("Ya existe un participante con ese contacto", "err");
       return;
     }
 
-    // Código único
     let codigo;
     let intentos = 0;
     do {
@@ -1735,7 +1802,6 @@
     participantes.splice(idx, 1);
     c.participantes = participantes;
 
-    // Si era el ganador, quitar
     if (c.ganador && typeof c.ganador === "object" && c.ganador.id === participanteId) {
       c.ganador = null;
     }
@@ -1764,13 +1830,11 @@
       return;
     }
 
-    // Si ya hay ganador, preguntar
     if (c.ganador) {
       const gNombre = typeof c.ganador === "object" ? (c.ganador.nombre || "") : String(c.ganador);
       if (!confirm(`Ya hay un ganador (${gNombre}). ¿Re-sortear? El anterior quedará en el historial.`)) {
         return;
       }
-      // Guardar historial
       c.ganadores_anteriores = Array.isArray(c.ganadores_anteriores) ? c.ganadores_anteriores : [];
       c.ganadores_anteriores.push({
         ...(typeof c.ganador === "object" ? c.ganador : { nombre: c.ganador }),
@@ -1801,7 +1865,7 @@
     }
   }
 
-  // ============ Quitar ganador ============
+  // ============ Quitar ganador (sorteo/concurso) ============
   async function quitarGanador(ev) {
     if (!confirm("¿Quitar el ganador actual?")) return;
     const c = getCfg(ev);
@@ -1862,6 +1926,121 @@
     $("modal-res").classList.remove("show");
     currentResEvent = null;
     currentResVotos = null;
+    resSelectedNums = new Set();
+    resRifaEvent = null;
+  }
+
+  // ============ Acciones sobre el grid de rifa (resultados) ============
+  function aplicarLoteNumeros(modo) {
+    if (!resRifaEvent) return;
+    if (!resSelectedNums.size) {
+      showToast("No has seleccionado ningún número", "err");
+      return;
+    }
+    const grid = $("res-nums");
+    if (!grid) return;
+    resSelectedNums.forEach((n) => {
+      const el = grid.querySelector(`.res-num[data-num="${n}"]`);
+      if (!el) return;
+      if (modo === "ocupar") el.classList.add("taken");
+      else el.classList.remove("taken");
+    });
+    showToast(
+      modo === "ocupar"
+        ? `${resSelectedNums.size} número(s) marcados como ocupados. Pulsa "Guardar cambios".`
+        : `${resSelectedNums.size} número(s) marcados como libres. Pulsa "Guardar cambios".`,
+      "ok"
+    );
+    // mantener selección para que el usuario vea qué tocó
+    grid.querySelectorAll(".res-num.selected").forEach(el => el.classList.remove("selected"));
+    resSelectedNums.clear();
+  }
+
+  async function guardarNumerosRifa() {
+    if (!resRifaEvent) return;
+    const grid = $("res-nums");
+    if (!grid) return;
+    const reservados = [];
+    grid.querySelectorAll(".res-num.taken").forEach((el) => {
+      const n = Number(el.dataset.num);
+      if (Number.isInteger(n)) reservados.push(n);
+    });
+    reservados.sort((a, b) => a - b);
+
+    const c = getCfg(resRifaEvent);
+    c.reservados = reservados;
+
+    try {
+      const btn = $("res-guardar");
+      if (btn) btn.disabled = true;
+      await requestApi(`/eventos/${resRifaEvent.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ config_json: c })
+      });
+      showToast("Números guardados", "ok");
+      await loadAll();
+      await openResults(resRifaEvent.id);
+    } catch (err) {
+      showToast(err.message, "err");
+    } finally {
+      const btn = $("res-guardar");
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  // ============ Anunciar ganador de rifa (manual) ============
+  async function anunciarGanadorRifa(ev) {
+    const c = getCfg(ev);
+    const total = Math.min(Number(c.total_numeros || 100), MAX_NUMEROS);
+    const reservados = Array.isArray(c.reservados) ? c.reservados.map(Number) : [];
+
+    const raw = prompt(`Ingresa el número ganador (1 - ${total}):`);
+    if (raw === null) return;
+    const num = Number(String(raw).trim());
+    if (!Number.isInteger(num) || num < 1 || num > total) {
+      showToast(`Número inválido. Debe estar entre 1 y ${total}`, "err");
+      return;
+    }
+
+    if (!reservados.includes(num)) {
+      if (!confirm(`El número ${num} NO está reservado. ¿Anunciarlo igual como ganador?`)) return;
+    }
+
+    if (c.ganador && typeof c.ganador === "object" && c.ganador.numero != null) {
+      if (!confirm(`Ya hay un ganador anunciado (Núm. ${c.ganador.numero}). ¿Reemplazarlo?`)) return;
+    }
+
+    c.ganador = { numero: num };
+
+    try {
+      await requestApi(`/eventos/${ev.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ config_json: c })
+      });
+      showToast(`Ganador anunciado: Núm. ${num}`, "ok");
+      await loadAll();
+      await openResults(ev.id);
+    } catch (err) {
+      showToast(err.message, "err");
+    }
+  }
+
+  // ============ Quitar ganador de rifa ============
+  async function quitarGanadorRifa(ev) {
+    if (!confirm("¿Quitar el número ganador anunciado?")) return;
+    const c = getCfg(ev);
+    c.ganador = null;
+    try {
+      await requestApi(`/eventos/${ev.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ config_json: c })
+      });
+      showToast("Ganador quitado", "ok");
+      await loadAll();
+      await openResults(ev.id);
+    } catch (err) {
+      showToast(err.message, "err");
+    }
   }
 
   // ============ CFG PANEL (form evento) ============
@@ -1894,6 +2073,7 @@
           <div class="field"><label>Moneda</label><input type="text" id="c-moneda" value="${esc(c.moneda ?? "CUP")}" /></div>
         </div>
         <div class="field"><label>Reservados (coma)</label><input type="text" id="c-res" value="${esc((c.reservados || []).join(", "))}" placeholder="3, 12, 47" /></div>
+        <span class="hint">Tip: también puedes marcar números visualmente en "Resultados".</span>
       `;
     } else if (tipo === "meta") {
       const aportes = Array.isArray(c.aportes) ? c.aportes : [];

@@ -19,10 +19,12 @@
     --accent-text: #075985;
     --ok-bg: #dcfce7;
     --ok-text: #166534;
+    --ok-border: #86efac;
     --off-bg: #fef3c7;
     --off-text: #92400e;
     --err-bg: #fee2e2;
     --err-text: #991b1b;
+    --err-border: #fca5a5;
     --shadow: 0 8px 24px rgba(2, 132, 199, 0.08);
     --radius: 16px;
   }
@@ -83,15 +85,21 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
+    transition: background 0.15s ease;
   }
 
   .btn:disabled { opacity: 0.55; cursor: not-allowed; }
   .btn-primary { background: var(--accent); color: #fff; }
-  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
   .btn-soft { background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--border); }
   .btn-ghost { background: #fff; color: var(--text); border: 1px solid var(--border); }
-  .btn-danger { background: var(--err-bg); color: var(--err-text); }
-  .btn-sm { padding: 7px 10px; font-size: 0.78rem; border-radius: 8px; }
+  .btn-danger { background: var(--err-bg); color: var(--err-text); border: 1px solid var(--err-border); }
+  .btn-danger:hover:not(:disabled) { background: #fecaca; }
+  .btn-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+  .btn-ok:hover:not(:disabled) { background: #bbf7d0; }
+  .btn-warn { background: var(--off-bg); color: var(--off-text); border: 1px solid #fde68a; }
+  .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
+  .btn-xs { padding: 4px 8px; font-size: 0.7rem; border-radius: 6px; }
 
   .wrap {
     max-width: 1020px;
@@ -218,6 +226,7 @@
   .b-tipo { background: #fff; color: var(--accent-text); border: 1px solid var(--border); }
   .b-on { background: var(--ok-bg); color: var(--ok-text); }
   .b-off { background: var(--off-bg); color: var(--off-text); }
+  .b-pending { background: #fef3c7; color: #92400e; }
 
   .ev-body {
     padding: 12px 14px;
@@ -237,6 +246,11 @@
     padding: 7px 10px;
     font-size: 0.76rem;
     color: var(--accent-text);
+  }
+
+  .ev-meta {
+    font-size: 0.7rem;
+    color: var(--muted);
   }
 
   .ev-actions {
@@ -266,12 +280,14 @@
     border: 1px solid var(--border);
     border-radius: 18px;
     width: 100%;
-    max-width: 620px;
+    max-width: 720px;
     max-height: 92dvh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
+
+  .modal-box.wide { max-width: 900px; }
 
   .modal-top {
     padding: 13px 16px;
@@ -280,6 +296,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   .modal-top h2 { margin: 0; font-size: 1rem; color: var(--accent-text); }
@@ -309,6 +327,8 @@
     background: #fff;
   }
   .field textarea { min-height: 68px; resize: vertical; }
+  .field textarea.tall { min-height: 110px; }
+  .field .hint { font-size: 0.7rem; color: var(--muted); }
 
   .cfg-panel {
     background: var(--surface-2);
@@ -329,6 +349,7 @@
     display: flex;
     justify-content: flex-end;
     gap: 8px;
+    flex-wrap: wrap;
   }
 
   .nums-grid {
@@ -353,7 +374,7 @@
     border-color: var(--accent-hover);
   }
 
-  /* ===== ESTILOS PARA RESULTADOS ===== */
+  /* ===== RESULTADOS ===== */
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
@@ -481,6 +502,203 @@
   .info-item .k { color: var(--muted); font-weight: 700; }
   .info-item .v { color: var(--text); font-weight: 700; text-align: right; word-break: break-word; }
 
+  .ganador-box {
+    background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+    border: 2px solid #16a34a;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .ganador-box .title {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #166534;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .ganador-box .name {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #14532d;
+    margin: 4px 0;
+  }
+  .ganador-box .sub {
+    font-size: 0.76rem;
+    color: #166534;
+  }
+  .ganador-box .empty {
+    font-size: 0.84rem;
+    color: #166534;
+    font-style: italic;
+  }
+
+  /* ===== TABS ===== */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    background: transparent;
+    border: none;
+    padding: 9px 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tab.active {
+    color: var(--accent-text);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab .count {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 0.7rem;
+    font-weight: 800;
+  }
+
+  .tab.active .count {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .tab.tab-pending .count { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+  .tab.tab-aprobado .count { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+  .tab.tab-rechazado .count { background: var(--err-bg); color: var(--err-text); border-color: var(--err-border); }
+
+  /* ===== PARTICIPANTES ===== */
+  .participants-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .participant-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .participant-card.is-ganador {
+    background: var(--ok-bg);
+    border-color: #16a34a;
+    border-width: 2px;
+  }
+
+  .participant-card.is-pendiente {
+    border-color: #fde68a;
+    background: #fffbeb;
+  }
+
+  .participant-card.is-rechazado {
+    border-color: var(--err-border);
+    background: #fef2f2;
+    opacity: 0.8;
+  }
+
+  .participant-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .participant-name {
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .participant-code {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-family: ui-monospace, monospace;
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 800;
+    border: 1px solid var(--border);
+  }
+
+  .participant-contact {
+    font-size: 0.78rem;
+    color: var(--muted);
+    word-break: break-all;
+  }
+
+  .participant-meta {
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .participant-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .search-mini {
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 0.82rem;
+    width: 100%;
+    background: #fff;
+    margin-bottom: 8px;
+  }
+
+  .add-part-form {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .add-part-form .row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .add-part-form .row input {
+    flex: 1;
+    min-width: 120px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.82rem;
+  }
+
   .empty-msg {
     text-align: center;
     color: var(--muted);
@@ -501,9 +719,53 @@
     font-weight: 700;
     z-index: 100;
     transition: transform 0.22s ease;
+    pointer-events: none;
+    max-width: 90vw;
+    text-align: center;
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
   .toast.err { background: #b91c1c; }
+  .toast.ok { background: #15803d; }
+
+  .load-more {
+    display: flex;
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .mini-legend {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .mini-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .mini-legend i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .mini-legend i.p { background: #f59e0b; }
+  .mini-legend i.a { background: #16a34a; }
+  .mini-legend i.r { background: #dc2626; }
+
+  details details-summary {
+    cursor: pointer;
+  }
+  details > summary {
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent-text);
+    padding: 4px 0;
+  }
 </style>
 </head>
 <body>
@@ -512,9 +774,9 @@
   <div class="header-inner">
     <div class="title-wrap">
       <h1>Gestor de Eventos</h1>
-      <span>Crear, editar, activar y configurar eventos</span>
+      <span>Crear, editar, activar y aprobar participantes</span>
     </div>
-    <div style="display:flex;gap:8px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button type="button" class="btn btn-soft" id="btn-reload">↻ Recargar</button>
       <button type="button" class="btn btn-primary" id="btn-create">+ Crear evento</button>
     </div>
@@ -542,6 +804,9 @@
 
   <div class="grid" id="grid">
     <div class="card" style="text-align:center;color:var(--muted);">Cargando eventos...</div>
+  </div>
+  <div class="load-more" id="load-more-wrap" style="display:none;">
+    <button type="button" class="btn btn-ghost" id="btn-load-more">Ver más eventos</button>
   </div>
 </main>
 
@@ -607,11 +872,11 @@
       <div class="row2">
         <div class="field">
           <label for="f-inicio">Fecha inicio</label>
-          <input type="text" id="f-inicio" placeholder="2026-12-01T18:00" />
+          <input type="datetime-local" id="f-inicio" />
         </div>
         <div class="field">
           <label for="f-fin">Fecha fin</label>
-          <input type="text" id="f-fin" placeholder="2026-12-31T23:59" />
+          <input type="datetime-local" id="f-fin" />
         </div>
       </div>
 
@@ -650,14 +915,15 @@
     </div>
     <div class="modal-ft">
       <button type="button" class="btn btn-ghost" id="cancel-nums">Cerrar</button>
+      <button type="button" class="btn btn-soft" id="export-nums">⬇ CSV</button>
       <button type="button" class="btn btn-primary" id="save-nums">Guardar números</button>
     </div>
   </div>
 </div>
 
-<!-- Modal RESULTADOS -->
+<!-- Modal RESULTADOS / PARTICIPANTES -->
 <div class="modal-bg" id="modal-res">
-  <div class="modal-box" role="dialog" aria-modal="true">
+  <div class="modal-box wide" role="dialog" aria-modal="true">
     <div class="modal-top">
       <h2 id="res-title">Resultados</h2>
       <button type="button" class="btn btn-ghost btn-sm" id="close-res">✕</button>
@@ -679,31 +945,47 @@
   const UPLOAD_ENDPOINT = "https://promo.soyjhonydival.workers.dev/upload";
   const STORAGE_KEY = "eventos_admin_worker_url";
   const TIPOS = ["all", "sorteo", "rifa", "meta", "premios", "concurso", "presencial", "encuesta", "lanzamiento"];
+  const PAGE_SIZE = 60;
+  const MAX_NUMEROS = 1000;
+  const MAX_IMG_MB = 5;
+  const TIPOS_CON_PARTICIPANTES = ["sorteo", "concurso", "presencial"];
 
   let items = [];
   let activeTipo = "all";
   let currentRifa = null;
   let selectedNums = new Set();
   let currentResEvent = null;
-  let currentResVotos = null;  // ← votos de la API
+  let currentResVotos = null;
+  let visibleCount = PAGE_SIZE;
+  let currentLoadAbort = null;
+  let formDirty = false;
+
+  // Estado de la vista de participantes dentro del modal resultados
+  let partTab = "pendiente";
+  let partSearch = "";
 
   const $ = (id) => document.getElementById(id);
 
-  function showToast(msg, isErr = false) {
+  // ============ TOAST ============
+  function showToast(msg, kind = "info") {
     const t = $("toast");
     t.textContent = msg;
-    t.classList.toggle("err", isErr);
+    t.classList.remove("err", "ok");
+    if (kind === "err") t.classList.add("err");
+    else if (kind === "ok") t.classList.add("ok");
     t.classList.add("show");
     clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
+    showToast._timer = setTimeout(() => t.classList.remove("show"), 2800);
   }
 
+  // ============ ESCAPE ============
   function esc(v) {
     return String(v ?? "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function getUrl() {
@@ -711,20 +993,54 @@
   }
 
   function getCfg(ev) {
-    if (ev && typeof ev.config === "object" && ev.config !== null) return ev.config;
-    if (ev && typeof ev.config_json === "string" && ev.config_json.trim()) {
-      try { return JSON.parse(ev.config_json); } catch { return {}; }
+    let base = {};
+    if (ev && typeof ev.config === "object" && ev.config !== null) base = ev.config;
+    else if (ev && typeof ev.config_json === "string" && ev.config_json.trim()) {
+      try { base = JSON.parse(ev.config_json); } catch { base = {}; }
+    } else if (ev && typeof ev.config_json === "object" && ev.config_json !== null) {
+      base = ev.config_json;
     }
-    return {};
+    try {
+      if (typeof structuredClone === "function") return structuredClone(base);
+      return JSON.parse(JSON.stringify(base));
+    } catch {
+      return { ...base };
+    }
   }
 
+  function toInputDateTime(v) {
+    if (!v) return "";
+    const s = String(v).trim();
+    const m = s.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/);
+    return m ? m[1] : "";
+  }
+
+  function fromInputDateTime(v) {
+    const s = (v || "").trim();
+    return s ? s : null;
+  }
+
+  function fmtDate(v) {
+    if (!v) return "";
+    try {
+      const s = String(v);
+      const m = s.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
+      if (m) return `${m[1]} ${m[2]}`;
+      return s.slice(0, 16).replace("T", " ");
+    } catch {
+      return String(v);
+    }
+  }
+
+  // ============ API ============
   async function requestApi(path, opts = {}) {
     const base = getUrl();
     if (!base) throw new Error("Falta la URL del Worker");
     const res = await fetch(base + path, {
       method: opts.method || "GET",
       headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
-      body: opts.body
+      body: opts.body,
+      signal: opts.signal
     });
     const text = await res.text();
     let data = {};
@@ -735,6 +1051,7 @@
     return data;
   }
 
+  // ============ Chips ============
   function renderChips() {
     $("chips").innerHTML = TIPOS.map((tp) =>
       `<button type="button" class="chip ${activeTipo === tp ? "active" : ""}" data-tp="${tp}">${tp === "all" ? "Todos" : tp}</button>`
@@ -742,32 +1059,58 @@
     $("chips").querySelectorAll(".chip").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeTipo = btn.dataset.tp;
+        visibleCount = PAGE_SIZE;
         renderChips();
         renderList();
       });
     });
   }
 
+  // ============ Resumen card ============
+  function resumenParticipantes(c) {
+    const parts = Array.isArray(c.participantes) ? c.participantes : [];
+    const pending = parts.filter(p => (p.estado || "pendiente") === "pendiente").length;
+    const aprob = parts.filter(p => p.estado === "aprobado").length;
+    return { pending, aprob, total: parts.length };
+  }
+
   function summarizeCfg(ev) {
     const c = getCfg(ev);
     if (ev.tipo === "rifa") {
-      const total = c.total_numeros || 100;
+      const total = Number(c.total_numeros || 100);
       const res = Array.isArray(c.reservados) ? c.reservados.length : 0;
       return `Rifa · ${total} números · ${res} reservados · ${c.precio_numero || 0} ${c.moneda || "CUP"}`;
     }
-    if (ev.tipo === "meta") return `Meta · ${c.meta_actual || 0} / ${c.meta_numero || 100}`;
+    if (ev.tipo === "sorteo") {
+      const { pending, aprob, total } = resumenParticipantes(c);
+      const g = c.ganador ? (typeof c.ganador === "object" ? (c.ganador.nombre || c.ganador.name || "") : c.ganador) : "";
+      return `Sorteo · ${total} participantes (${aprob} aprob · ${pending} pend)${g ? " · 🏆 " + g : ""}`;
+    }
+    if (ev.tipo === "meta") {
+      const aportes = Array.isArray(c.aportes) ? c.aportes : [];
+      const sum = aportes.reduce((a, b) => a + Number(b.monto || 0), 0);
+      const actual = c.meta_actual != null ? Number(c.meta_actual) : sum;
+      return `Meta · ${actual} / ${c.meta_numero || 100}`;
+    }
     if (ev.tipo === "premios") return `Premios · ${(c.premios || []).length} lugares`;
-    if (ev.tipo === "concurso") return `Concurso · Tema: ${c.tema || "-"}`;
-    if (ev.tipo === "presencial") return `Presencial · ${c.lugar || "-"}`;
+    if (ev.tipo === "concurso") {
+      const { pending, aprob, total } = resumenParticipantes(c);
+      return `Concurso · Tema: ${c.tema || "-"} · ${total} part. (${aprob} aprob · ${pending} pend)`;
+    }
+    if (ev.tipo === "presencial") {
+      const asis = Array.isArray(c.asistentes) ? c.asistentes : [];
+      return `Presencial · ${c.lugar || "-"} · ${asis.length} asistentes`;
+    }
     if (ev.tipo === "encuesta") return `Encuesta · ${(c.opciones || []).length} opciones`;
     if (ev.tipo === "lanzamiento") return `Lanzamiento · ${c.fecha_lanzamiento || "-"}`;
-    return ev.premio ? `Premio: ${ev.premio}` : "Sorteo";
+    return ev.premio ? `Premio: ${ev.premio}` : "Evento";
   }
 
   function muestraResultados(tipo) {
-    return ["rifa", "encuesta", "meta", "premios", "concurso", "presencial", "lanzamiento"].includes(tipo);
+    return ["sorteo", "rifa", "encuesta", "meta", "premios", "concurso", "presencial", "lanzamiento"].includes(tipo);
   }
 
+  // ============ Lista principal ============
   function renderList() {
     const q = ($("q-search").value || "").trim().toLowerCase();
     const st = $("q-estado").value;
@@ -781,11 +1124,20 @@
 
     if (!filtered.length) {
       $("grid").innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">No hay eventos para mostrar.</div>`;
+      $("load-more-wrap").style.display = "none";
       return;
     }
 
-    $("grid").innerHTML = filtered.map((ev) => {
+    const slice = filtered.slice(0, visibleCount);
+
+    $("grid").innerHTML = slice.map((ev) => {
       const on = Boolean(ev.activo);
+      const c = getCfg(ev);
+      const { pending } = resumenParticipantes(c);
+      const upd = ev.updated_at ? `<div class="ev-meta">Actualizado: ${esc(fmtDate(ev.updated_at))}</div>` : "";
+      const pendingBadge = pending > 0
+        ? `<span class="badge b-pending" title="Participantes pendientes">${pending} pend.</span>`
+        : "";
       return `
         <article class="ev-card">
           <div class="ev-img">
@@ -799,11 +1151,14 @@
             <h3>${esc(ev.titulo)}</h3>
             <p>${esc(ev.descripcion || "Sin descripción")}</p>
             <div class="ev-cfg">${esc(summarizeCfg(ev))}</div>
+            ${pending > 0 ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${pendingBadge}</div>` : ""}
+            ${upd}
             <div class="ev-actions">
-              ${muestraResultados(ev.tipo) ? `<button type="button" class="btn btn-primary btn-sm" data-res="${ev.id}">📊 Ver resultados</button>` : ""}
+              ${muestraResultados(ev.tipo) ? `<button type="button" class="btn btn-primary btn-sm" data-res="${ev.id}">📊 Resultados</button>` : ""}
               <button type="button" class="btn btn-soft btn-sm" data-edit="${ev.id}">Editar</button>
               <button type="button" class="btn btn-ghost btn-sm" data-act="${ev.id}">${on ? "Desactivar" : "Activar"}</button>
               ${ev.tipo === "rifa" ? `<button type="button" class="btn btn-soft btn-sm" data-nums="${ev.id}">Números</button>` : ""}
+              <button type="button" class="btn btn-ghost btn-sm" data-preview="${ev.id}" title="Abrir preview cliente">👁</button>
               <button type="button" class="btn btn-danger btn-sm" data-del="${ev.id}">Eliminar</button>
             </div>
           </div>
@@ -811,49 +1166,85 @@
       `;
     }).join("");
 
+    $("load-more-wrap").style.display = filtered.length > visibleCount ? "flex" : "none";
+
     $("grid").querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => openForm(items.find((x) => x.id === Number(b.dataset.edit)))));
     $("grid").querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => toggleActive(Number(b.dataset.act))));
     $("grid").querySelectorAll("[data-nums]").forEach((b) => b.addEventListener("click", () => openNums(items.find((x) => x.id === Number(b.dataset.nums)))));
     $("grid").querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => removeEv(Number(b.dataset.del))));
     $("grid").querySelectorAll("[data-res]").forEach((b) => b.addEventListener("click", () => openResults(Number(b.dataset.res))));
+    $("grid").querySelectorAll("[data-preview]").forEach((b) => b.addEventListener("click", () => {
+      const id = Number(b.dataset.preview);
+      const base = getUrl();
+      window.open(`${base}/preview?evento=${id}`, "_blank");
+    }));
   }
 
-  // ================= RESULTADOS =================
-
+  // ============ Abrir resultados ============
   async function openResults(id) {
     const ev = items.find((x) => x.id === id);
     if (!ev) return;
     currentResEvent = ev;
     currentResVotos = null;
+    partTab = "pendiente";
+    partSearch = "";
     $("res-title").textContent = `Resultados · ${ev.titulo}`;
     $("res-body").innerHTML = `<div class="empty-msg">Cargando resultados...</div>`;
     $("modal-res").classList.add("show");
 
-    // Recargar el evento desde la API: trae el evento + votos actualizados
     try {
       const data = await requestApi(`/eventos/${id}`);
       if (data.evento) {
         const idx = items.findIndex((x) => x.id === id);
-        if (idx >= 0) items[idx] = { ...items[idx], ...data.evento };
-        currentResEvent = items[idx];
+        if (idx >= 0) {
+          items[idx] = { ...items[idx], ...data.evento };
+          currentResEvent = items[idx];
+        } else {
+          currentResEvent = { ...ev, ...data.evento };
+        }
       }
-      // La API devuelve los votos en "votos" (total_votos, por_opcion, mi_voto)
       if (data.votos) currentResVotos = data.votos;
     } catch (err) {
-      // Si falla, mostramos igual con los datos locales
       console.warn("No se pudo recargar evento:", err);
+    }
+
+    // Si es un tipo con participantes y hay pendientes, forzar tab pendiente
+    const c = getCfg(currentResEvent);
+    if (TIPOS_CON_PARTICIPANTES.includes(currentResEvent.tipo)) {
+      const parts = Array.isArray(c.participantes) ? c.participantes : [];
+      const hayPend = parts.some(p => (p.estado || "pendiente") === "pendiente");
+      if (!hayPend) partTab = "aprobado";
     }
 
     renderResults(currentResEvent, currentResVotos);
   }
 
+  // ============ Render resultados ============
   function renderResults(ev, votosApi) {
+    if (!ev) {
+      $("res-body").innerHTML = `<div class="empty-msg">Evento no disponible.</div>`;
+      return;
+    }
     const c = getCfg(ev);
     const body = $("res-body");
     let html = "";
 
+    // ===== SORTEO =====
+    if (ev.tipo === "sorteo") {
+      const participantes = Array.isArray(c.participantes) ? c.participantes : [];
+      const ganador = c.ganador || null;
+      const ganadorNombre = ganador && typeof ganador === "object" ? (ganador.nombre || ganador.name || "") : (ganador || "");
+
+      html += renderGanadorBox(ganador, ganadorNombre, c);
+      html += renderParticipantesUI(ev, c, participantes, { mostrarSorteo: true });
+      body.innerHTML = html;
+      wireParticipantesUI(ev);
+      return;
+    }
+
+    // ===== RIFA =====
     if (ev.tipo === "rifa") {
-      const total = Math.min(Number(c.total_numeros || 100), 1000);
+      const total = Math.min(Number(c.total_numeros || 100), MAX_NUMEROS);
       const reservadosArr = Array.isArray(c.reservados) ? c.reservados.map(Number) : [];
       const reservadosSet = new Set(reservadosArr);
       const precio = Number(c.precio_numero || 0);
@@ -886,17 +1277,19 @@
       return;
     }
 
+    // ===== ENCUESTA =====
     if (ev.tipo === "encuesta") {
       const opciones = Array.isArray(c.opciones) ? c.opciones : [];
-      // ← AQUÍ EL CAMBIO CLAVE: leer de votosApi.por_opcion (lo que devuelve el Worker)
       const porOpcion = (votosApi && votosApi.por_opcion) ? votosApi.por_opcion : {};
       const totalVotos = (votosApi && votosApi.total_votos) ? votosApi.total_votos
         : Object.values(porOpcion).reduce((a, b) => a + Number(b || 0), 0);
+      const miVoto = votosApi ? votosApi.mi_voto : null;
 
       html += `
         <div class="stats-grid">
           <div class="stat-box"><div class="num">${totalVotos}</div><div class="lbl">Votos totales</div></div>
           <div class="stat-box"><div class="num">${opciones.length}</div><div class="lbl">Opciones</div></div>
+          ${miVoto != null ? `<div class="stat-box"><div class="num">${esc(String(miVoto))}</div><div class="lbl">Mi voto</div></div>` : ""}
         </div>
       `;
 
@@ -925,9 +1318,12 @@
       return;
     }
 
+    // ===== META =====
     if (ev.tipo === "meta") {
       const meta = Number(c.meta_numero || 100);
-      const actual = Number(c.meta_actual || 0);
+      const aportes = Array.isArray(c.aportes) ? c.aportes : [];
+      const sumAportes = aportes.reduce((a, b) => a + Number(b.monto || 0), 0);
+      const actual = c.meta_actual != null ? Number(c.meta_actual) : sumAportes;
       const pct = meta ? Math.min(100, Math.round((actual / meta) * 100)) : 0;
       body.innerHTML = `
         <div class="meta-big">${actual} / ${meta}</div>
@@ -936,11 +1332,21 @@
         <div class="stats-grid" style="margin-top:10px;">
           <div class="stat-box"><div class="num">${Math.max(0, meta - actual)}</div><div class="lbl">Faltan</div></div>
           <div class="stat-box"><div class="num">${pct}%</div><div class="lbl">Progreso</div></div>
+          <div class="stat-box"><div class="num">${aportes.length}</div><div class="lbl">Aportes</div></div>
         </div>
+        ${aportes.length ? `<div class="info-list" style="margin-top:10px;">
+          ${aportes.map((a) => `
+            <div class="info-item">
+              <span class="k">${esc(a.nombre || a.quien || "Anónimo")}</span>
+              <span class="v">${esc(String(a.monto || 0))} ${esc(a.moneda || c.moneda || "CUP")}</span>
+            </div>
+          `).join("")}
+        </div>` : ""}
       `;
       return;
     }
 
+    // ===== PREMIOS =====
     if (ev.tipo === "premios") {
       const premios = Array.isArray(c.premios) ? c.premios : [];
       if (!premios.length) {
@@ -963,30 +1369,47 @@
       return;
     }
 
+    // ===== CONCURSO =====
     if (ev.tipo === "concurso") {
-      body.innerHTML = `
+      const participantes = Array.isArray(c.participantes) ? c.participantes : [];
+      const ganador = c.ganador || null;
+      const ganadorNombre = ganador && typeof ganador === "object" ? (ganador.nombre || ganador.name || "") : (ganador || "");
+      html += `
         <div class="info-list">
           <div class="info-item"><span class="k">Tema</span><span class="v">${esc(c.tema || "-")}</span></div>
           <div class="info-item"><span class="k">Tipo de envío</span><span class="v">${esc(c.tipo_envio || "-")}</span></div>
-          <div class="info-item"><span class="k">Participantes</span><span class="v">${Array.isArray(c.participantes) ? c.participantes.length : 0}</span></div>
         </div>
-        <div class="empty-msg">Los participantes se leen de <code>config.participantes</code>.</div>
       `;
+      if (ganadorNombre) {
+        html += renderGanadorBox(ganador, ganadorNombre, c);
+      }
+      html += renderParticipantesUI(ev, c, participantes, { mostrarSorteo: !!ganadorNombre });
+      body.innerHTML = html;
+      wireParticipantesUI(ev);
       return;
     }
 
+    // ===== PRESENCIAL =====
     if (ev.tipo === "presencial") {
+      const asistentes = Array.isArray(c.asistentes) ? c.asistentes : [];
       body.innerHTML = `
         <div class="info-list">
           <div class="info-item"><span class="k">Fecha y hora</span><span class="v">${esc(c.fecha_hora || "-")}</span></div>
           <div class="info-item"><span class="k">Lugar</span><span class="v">${esc(c.lugar || "-")}</span></div>
           <div class="info-item"><span class="k">Mapa</span><span class="v">${esc(c.direccion_mapa || "-")}</span></div>
-          <div class="info-item"><span class="k">Asistentes</span><span class="v">${Array.isArray(c.asistentes) ? c.asistentes.length : 0}</span></div>
+          <div class="info-item"><span class="k">Asistentes</span><span class="v">${asistentes.length}</span></div>
         </div>
+        ${asistentes.length ? `<div class="participants-list" style="margin-top:10px;">
+          ${asistentes.map((a, i) => {
+            const name = typeof a === "object" ? (a.nombre || a.name || JSON.stringify(a)) : String(a);
+            return `<div class="participant-item"><span>${i + 1}. ${esc(name)}</span></div>`;
+          }).join("")}
+        </div>` : ""}
       `;
       return;
     }
 
+    // ===== LANZAMIENTO =====
     if (ev.tipo === "lanzamiento") {
       body.innerHTML = `
         <div class="info-list">
@@ -1000,32 +1423,489 @@
     body.innerHTML = `<div class="empty-msg">Este tipo de evento no tiene resultados configurables.</div>`;
   }
 
+  // ============ Caja ganador ============
+  function renderGanadorBox(ganador, ganadorNombre, c) {
+    if (!ganadorNombre) {
+      return `
+        <div class="ganador-box">
+          <div class="title">🏆 Ganador</div>
+          <div class="empty">Aún no se ha sorteado un ganador.</div>
+        </div>
+      `;
+    }
+    const contacto = ganador && typeof ganador === "object" ? (ganador.contacto || "") : "";
+    const codigo = ganador && typeof ganador === "object" ? (ganador.codigo || "") : "";
+    const fechaSorteo = c.fecha_sorteo ? fmtDate(c.fecha_sorteo) : "";
+    return `
+      <div class="ganador-box">
+        <div class="title">🏆 Ganador</div>
+        <div class="name">${esc(ganadorNombre)}</div>
+        <div class="sub">
+          ${contacto ? esc(contacto) : ""}
+          ${codigo ? ` · Código: <b>${esc(codigo)}</b>` : ""}
+          ${fechaSorteo ? ` · ${esc(fechaSorteo)}` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  // ============ UI de participantes (tabs) ============
+  function renderParticipantesUI(ev, c, participantes, opts = {}) {
+    const { mostrarSorteo } = opts;
+
+    const pending = participantes.filter(p => (p.estado || "pendiente") === "pendiente");
+    const aprob = participantes.filter(p => p.estado === "aprobado");
+    const rech = participantes.filter(p => p.estado === "rechazado");
+
+    // Filtrar por búsqueda dentro de cada tab
+    const q = partSearch.trim().toLowerCase();
+    const filtrar = (arr) => arr.filter(p => {
+      if (!q) return true;
+      const txt = `${p.nombre || ""} ${p.contacto || ""} ${p.codigo || ""}`.toLowerCase();
+      return txt.includes(q);
+    });
+
+    const listPending = filtrar(pending);
+    const listAprob = filtrar(aprob);
+    const listRech = filtrar(rech);
+
+    const current = partTab === "pendiente" ? listPending
+      : partTab === "aprobado" ? listAprob
+      : listRech;
+
+    let html = `
+      <div class="mini-legend">
+        <span><i class="p"></i> Pendientes: ${pending.length}</span>
+        <span><i class="a"></i> Aprobados: ${aprob.length}</span>
+        <span><i class="r"></i> Rechazados: ${rech.length}</span>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab tab-pending ${partTab === "pendiente" ? "active" : ""}" data-tab="pendiente">
+          Pendientes <span class="count">${pending.length}</span>
+        </button>
+        <button type="button" class="tab tab-aprobado ${partTab === "aprobado" ? "active" : ""}" data-tab="aprobado">
+          Aprobados <span class="count">${aprob.length}</span>
+        </button>
+        <button type="button" class="tab tab-rechazado ${partTab === "rechazado" ? "active" : ""}" data-tab="rechazado">
+          Rechazados <span class="count">${rech.length}</span>
+        </button>
+      </div>
+
+      <div class="add-part-form">
+        <div style="font-size:0.8rem;font-weight:800;color:var(--accent-text);">+ Agregar participante manual (auto-aprobado)</div>
+        <div class="row">
+          <input type="text" id="add-nombre" placeholder="Nombre" maxlength="80" />
+          <input type="text" id="add-contacto" placeholder="Contacto (tel o email)" maxlength="80" />
+          <button type="button" class="btn btn-primary btn-sm" id="add-part-btn">Agregar</button>
+        </div>
+      </div>
+
+      <input type="search" class="search-mini" id="part-search" placeholder="Buscar por nombre, contacto o código..." value="${esc(partSearch)}" />
+    `;
+
+    if (!current.length) {
+      html += `<div class="empty-msg">No hay participantes ${partTab === "pendiente" ? "pendientes" : partTab === "aprobado" ? "aprobados" : "rechazados"}${q ? " con ese filtro" : ""}.</div>`;
+    } else {
+      html += `<div class="participants-list">`;
+      current.forEach((p) => {
+        const estado = p.estado || "pendiente";
+        const isGanador = c.ganador && (
+          (typeof c.ganador === "object" && c.ganador.id && c.ganador.id === p.id) ||
+          (typeof c.ganador === "string" && c.ganador === (p.nombre || ""))
+        );
+        const cls = [
+          "participant-card",
+          estado === "pendiente" ? "is-pendiente" : "",
+          estado === "rechazado" ? "is-rechazado" : "",
+          isGanador ? "is-ganador" : ""
+        ].filter(Boolean).join(" ");
+        html += `
+          <div class="${cls}">
+            <div class="participant-head">
+              <div class="participant-name">
+                ${isGanador ? "🏆 " : ""}${esc(p.nombre || "(sin nombre)")}
+                ${p.codigo ? `<span class="participant-code">${esc(p.codigo)}</span>` : ""}
+              </div>
+              <span class="badge ${estado === "aprobado" ? "b-on" : estado === "rechazado" ? "b-off" : "b-pending"}">${esc(estado)}</span>
+            </div>
+            <div class="participant-contact">📞 ${esc(p.contacto || "—")}</div>
+            <div class="participant-meta">
+              ${p.fecha ? `Registrado: ${esc(fmtDate(p.fecha))}` : ""}
+              ${p.aprobado_en ? ` · Aprobado: ${esc(fmtDate(p.aprobado_en))}` : ""}
+            </div>
+            <div class="participant-actions">
+              ${estado !== "aprobado" ? `<button type="button" class="btn btn-ok btn-xs" data-aprobar="${esc(p.id)}">✅ Aprobar</button>` : ""}
+              ${estado !== "rechazado" ? `<button type="button" class="btn btn-danger btn-xs" data-rechazar="${esc(p.id)}">❌ Rechazar</button>` : ""}
+              ${estado !== "pendiente" ? `<button type="button" class="btn btn-warn btn-xs" data-pendiente="${esc(p.id)}">↺ A pendiente</button>` : ""}
+              <button type="button" class="btn btn-ghost btn-xs" data-eliminar="${esc(p.id)}">🗑 Eliminar</button>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+    }
+
+    // Botón sortear
+    if (mostrarSorteo !== false) {
+      const puedeSortear = aprob.length > 0;
+      html += `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-primary" id="btn-sortear" ${puedeSortear ? "" : "disabled"}>
+            🎲 Sortear ganador (entre ${aprob.length} aprobados)
+          </button>
+          <button type="button" class="btn btn-soft" id="btn-export-participantes">⬇ Exportar CSV aprobados</button>
+          ${c.ganador ? `<button type="button" class="btn btn-ghost" id="btn-borrar-ganador">🗑 Quitar ganador</button>` : ""}
+        </div>
+      `;
+    }
+
+    return html;
+  }
+
+  // ============ Wire eventos de la UI de participantes ============
+  function wireParticipantesUI(ev) {
+    const body = $("res-body");
+    const c = getCfg(ev);
+
+    // Tabs
+    body.querySelectorAll(".tab[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        partTab = btn.dataset.tab;
+        renderResults(ev, currentResVotos);
+      });
+    });
+
+    // Search
+    const search = body.querySelector("#part-search");
+    if (search) {
+      search.addEventListener("input", (e) => {
+        partSearch = e.target.value;
+        renderResults(ev, currentResVotos);
+        // Refocus
+        setTimeout(() => {
+          const s = $("res-body").querySelector("#part-search");
+          if (s) {
+            s.focus();
+            s.setSelectionRange(s.value.length, s.value.length);
+          }
+        }, 10);
+      });
+    }
+
+    // Agregar manual
+    const addBtn = body.querySelector("#add-part-btn");
+    if (addBtn) {
+      addBtn.addEventListener("click", async () => {
+        const nombre = (body.querySelector("#add-nombre")?.value || "").trim();
+        const contacto = (body.querySelector("#add-contacto")?.value || "").trim();
+        if (!nombre || nombre.length < 2) {
+          showToast("Nombre inválido", "err");
+          return;
+        }
+        if (!contacto || contacto.length < 5) {
+          showToast("Contacto inválido", "err");
+          return;
+        }
+        await agregarParticipanteManual(ev, nombre, contacto);
+      });
+    }
+
+    // Aprobar
+    body.querySelectorAll("[data-aprobar]").forEach((b) => {
+      b.addEventListener("click", () => cambiarEstadoParticipante(ev, b.dataset.aprobar, "aprobado"));
+    });
+
+    // Rechazar
+    body.querySelectorAll("[data-rechazar]").forEach((b) => {
+      b.addEventListener("click", () => cambiarEstadoParticipante(ev, b.dataset.rechazar, "rechazado"));
+    });
+
+    // Volver a pendiente
+    body.querySelectorAll("[data-pendiente]").forEach((b) => {
+      b.addEventListener("click", () => cambiarEstadoParticipante(ev, b.dataset.pendiente, "pendiente"));
+    });
+
+    // Eliminar
+    body.querySelectorAll("[data-eliminar]").forEach((b) => {
+      b.addEventListener("click", () => eliminarParticipante(ev, b.dataset.eliminar));
+    });
+
+    // Sortear
+    const btnSortear = body.querySelector("#btn-sortear");
+    if (btnSortear) {
+      btnSortear.addEventListener("click", () => sortearGanador(ev));
+    }
+
+    // Exportar
+    const btnExp = body.querySelector("#btn-export-participantes");
+    if (btnExp) {
+      btnExp.addEventListener("click", () => exportarParticipantesCsv(ev));
+    }
+
+    // Quitar ganador
+    const btnBorrarG = body.querySelector("#btn-borrar-ganador");
+    if (btnBorrarG) {
+      btnBorrarG.addEventListener("click", () => quitarGanador(ev));
+    }
+  }
+
+  // ============ Cambiar estado participante ============
+  async function cambiarEstadoParticipante(ev, participanteId, nuevoEstado) {
+    const c = getCfg(ev);
+    const participantes = Array.isArray(c.participantes) ? c.participantes : [];
+    const p = participantes.find(x => x.id === participanteId);
+    if (!p) {
+      showToast("Participante no encontrado", "err");
+      return;
+    }
+    p.estado = nuevoEstado;
+    if (nuevoEstado === "aprobado") p.aprobado_en = new Date().toISOString();
+    else delete p.aprobado_en;
+    if (nuevoEstado === "rechazado") p.rechazado_en = new Date().toISOString();
+    else delete p.rechazado_en;
+    c.participantes = participantes;
+
+    try {
+      await requestApi(`/eventos/${ev.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ config_json: c })
+      });
+      showToast(`Participante ${nuevoEstado}`, "ok");
+      await loadAll();
+      await openResults(ev.id);
+    } catch (err) {
+      showToast(err.message, "err");
+    }
+  }
+
+  // ============ Agregar participante manual ============
+  async function agregarParticipanteManual(ev, nombre, contacto) {
+    const c = getCfg(ev);
+    const participantes = Array.isArray(c.participantes) ? c.participantes : [];
+
+    // Anti-duplicado por contacto
+    const dup = participantes.find(p => (p.contacto || "").toLowerCase() === contacto.toLowerCase());
+    if (dup) {
+      showToast("Ya existe un participante con ese contacto", "err");
+      return;
+    }
+
+    // Código único
+    let codigo;
+    let intentos = 0;
+    do {
+      codigo = Math.random().toString(36).slice(2, 8).toUpperCase();
+      intentos++;
+    } while (participantes.some(p => p.codigo === codigo) && intentos < 10);
+
+    participantes.push({
+      id: crypto.randomUUID(),
+      codigo,
+      nombre,
+      contacto,
+      estado: "aprobado",
+      fecha: new Date().toISOString(),
+      aprobado_en: new Date().toISOString(),
+      manual: true
+    });
+    c.participantes = participantes;
+
+    try {
+      await requestApi(`/eventos/${ev.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ config_json: c })
+      });
+      showToast(`Agregado y aprobado: ${nombre}`, "ok");
+      await loadAll();
+      await openResults(ev.id);
+    } catch (err) {
+      showToast(err.message, "err");
+    }
+  }
+
+  // ============ Eliminar participante ============
+  async function eliminarParticipante(ev, participanteId) {
+    const c = getCfg(ev);
+    const participantes = Array.isArray(c.participantes) ? c.participantes : [];
+    const idx = participantes.findIndex(x => x.id === participanteId);
+    if (idx < 0) return;
+    const p = participantes[idx];
+    if (!confirm(`¿Eliminar a "${p.nombre}"?`)) return;
+    participantes.splice(idx, 1);
+    c.participantes = participantes;
+
+    // Si era el ganador, quitar
+    if (c.ganador && typeof c.ganador === "object" && c.ganador.id === participanteId) {
+      c.ganador = null;
+    }
+
+    try {
+      await requestApi(`/eventos/${ev.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ config_json: c })
+      });
+      showToast("Participante eliminado", "ok");
+      await loadAll();
+      await openResults(ev.id);
+    } catch (err) {
+      showToast(err.message, "err");
+    }
+  }
+
+  // ============ Sortear ganador (solo aprobados) ============
+  async function sortearGanador(ev) {
+    const c = getCfg(ev);
+    const participantes = Array.isArray(c.participantes) ? c.participantes : [];
+    const aprobados = participantes.filter(p => p.estado === "aprobado");
+
+    if (!aprobados.length) {
+      showToast("No hay participantes aprobados para sortear", "err");
+      return;
+    }
+
+    // Si ya hay ganador, preguntar
+    if (c.ganador) {
+      const gNombre = typeof c.ganador === "object" ? (c.ganador.nombre || "") : String(c.ganador);
+      if (!confirm(`Ya hay un ganador (${gNombre}). ¿Re-sortear? El anterior quedará en el historial.`)) {
+        return;
+      }
+      // Guardar historial
+      c.ganadores_anteriores = Array.isArray(c.ganadores_anteriores) ? c.ganadores_anteriores : [];
+      c.ganadores_anteriores.push({
+        ...(typeof c.ganador === "object" ? c.ganador : { nombre: c.ganador }),
+        descartado_en: new Date().toISOString(),
+        motivo: "re-sorteo"
+      });
+    }
+
+    const idx = Math.floor(Math.random() * aprobados.length);
+    const raw = aprobados[idx];
+    const ganador = typeof raw === "object"
+      ? { ...raw, nombre: raw.nombre || raw.name || JSON.stringify(raw) }
+      : { nombre: String(raw) };
+    c.ganador = ganador;
+    c.fecha_sorteo = new Date().toISOString();
+    c.metodo = c.metodo || "aleatorio";
+
+    try {
+      await requestApi(`/eventos/${ev.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ config_json: c })
+      });
+      showToast(`Ganador: ${ganador.nombre}`, "ok");
+      await loadAll();
+      await openResults(ev.id);
+    } catch (err) {
+      showToast(err.message, "err");
+    }
+  }
+
+  // ============ Quitar ganador ============
+  async function quitarGanador(ev) {
+    if (!confirm("¿Quitar el ganador actual?")) return;
+    const c = getCfg(ev);
+    if (c.ganador) {
+      c.ganadores_anteriores = Array.isArray(c.ganadores_anteriores) ? c.ganadores_anteriores : [];
+      c.ganadores_anteriores.push({
+        ...(typeof c.ganador === "object" ? c.ganador : { nombre: c.ganador }),
+        descartado_en: new Date().toISOString(),
+        motivo: "manual"
+      });
+    }
+    c.ganador = null;
+    delete c.fecha_sorteo;
+
+    try {
+      await requestApi(`/eventos/${ev.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ config_json: c })
+      });
+      showToast("Ganador quitado", "ok");
+      await loadAll();
+      await openResults(ev.id);
+    } catch (err) {
+      showToast(err.message, "err");
+    }
+  }
+
+  // ============ Exportar CSV participantes aprobados ============
+  function exportarParticipantesCsv(ev) {
+    const c = getCfg(ev);
+    const participantes = Array.isArray(c.participantes) ? c.participantes : [];
+    const aprobados = participantes.filter(p => p.estado === "aprobado");
+    if (!aprobados.length) {
+      showToast("No hay aprobados para exportar", "err");
+      return;
+    }
+    const rows = [["codigo", "nombre", "contacto", "fecha_registro", "aprobado_en"]];
+    aprobados.forEach(p => {
+      rows.push([
+        p.codigo || "",
+        p.nombre || "",
+        p.contacto || "",
+        p.fecha || "",
+        p.aprobado_en || ""
+      ]);
+    });
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `participantes_${ev.id}_aprobados.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   function closeResults() {
     $("modal-res").classList.remove("show");
     currentResEvent = null;
     currentResVotos = null;
   }
 
-  // ==============================================
-
+  // ============ CFG PANEL (form evento) ============
   function renderCfgPanel(tipo, c = {}) {
     const p = $("cfg-panel");
-    if (tipo === "rifa") {
+    if (tipo === "sorteo") {
+      p.innerHTML = `
+        <div class="cfg-panel-title">Configuración de Sorteo</div>
+        <div class="field">
+          <label>Máximo de participantes</label>
+          <input type="number" id="c-maxparts" value="${esc(c.max_participantes ?? 500)}" min="1" max="10000" />
+          <span class="hint">Los participantes se registran desde el frontend y se aprueban desde "Resultados".</span>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Método</label>
+            <select id="c-metodo">
+              <option value="aleatorio" ${c.metodo === "aleatorio" || !c.metodo ? "selected" : ""}>aleatorio</option>
+              <option value="manual" ${c.metodo === "manual" ? "selected" : ""}>manual</option>
+            </select>
+          </div>
+        </div>
+      `;
+    } else if (tipo === "rifa") {
       p.innerHTML = `
         <div class="cfg-panel-title">Configuración de Rifa</div>
         <div class="row2">
-          <div class="field"><label>Total números</label><input type="number" id="c-total" value="${esc(c.total_numeros ?? 100)}" /></div>
+          <div class="field"><label>Total números</label><input type="number" id="c-total" value="${esc(c.total_numeros ?? 100)}" max="${MAX_NUMEROS}" /></div>
           <div class="field"><label>Precio número</label><input type="number" id="c-precio" value="${esc(c.precio_numero ?? 500)}" /></div>
           <div class="field"><label>Moneda</label><input type="text" id="c-moneda" value="${esc(c.moneda ?? "CUP")}" /></div>
         </div>
         <div class="field"><label>Reservados (coma)</label><input type="text" id="c-res" value="${esc((c.reservados || []).join(", "))}" placeholder="3, 12, 47" /></div>
       `;
     } else if (tipo === "meta") {
+      const aportes = Array.isArray(c.aportes) ? c.aportes : [];
       p.innerHTML = `
         <div class="cfg-panel-title">Configuración de Meta</div>
         <div class="row2">
           <div class="field"><label>Meta número</label><input type="number" id="c-mnum" value="${esc(c.meta_numero ?? 100)}" /></div>
-          <div class="field"><label>Meta actual</label><input type="number" id="c-mact" value="${esc(c.meta_actual ?? 0)}" /></div>
+          <div class="field"><label>Meta actual (auto = suma aportes)</label><input type="number" id="c-mact" value="${esc(c.meta_actual ?? "")}" placeholder="auto" /></div>
+        </div>
+        <div class="field">
+          <label>Aportes (uno por línea: nombre | monto)</label>
+          <textarea id="c-aportes" class="tall" placeholder="Juan | 100&#10;María | 250">${esc(aportes.map((a) => `${a.nombre || a.quien || "Anónimo"} | ${a.monto || 0}`).join("\n"))}</textarea>
         </div>
       `;
     } else if (tipo === "premios") {
@@ -1043,6 +1923,7 @@
         div.style.cssText = "display:flex;gap:6px;";
         div.innerHTML = `<input type="number" class="pr-pos" style="width:72px;" value="${idx}" /><input type="text" class="pr-desc" placeholder="Premio ${idx}" />`;
         $("c-premios-wrap").appendChild(div);
+        markDirty();
       });
     } else if (tipo === "concurso") {
       p.innerHTML = `
@@ -1050,19 +1931,27 @@
         <div class="row2">
           <div class="field"><label>Tema</label><input type="text" id="c-tema" value="${esc(c.tema || "")}" /></div>
           <div class="field"><label>Tipo envío</label><input type="text" id="c-envio" value="${esc(c.tipo_envio || "foto")}" /></div>
+          <div class="field"><label>Máx. participantes</label><input type="number" id="c-maxparts" value="${esc(c.max_participantes ?? 500)}" min="1" max="10000" /></div>
         </div>
+        <span class="hint">Los participantes se registran desde el frontend y se aprueban desde "Resultados".</span>
       `;
     } else if (tipo === "presencial") {
       p.innerHTML = `
         <div class="cfg-panel-title">Evento Presencial</div>
         <div class="row2">
-          <div class="field"><label>Fecha y hora</label><input type="text" id="c-fh" value="${esc(c.fecha_hora || "")}" placeholder="2026-12-25T18:00" /></div>
+          <div class="field"><label>Fecha y hora</label><input type="datetime-local" id="c-fh" value="${esc(toInputDateTime(c.fecha_hora))}" /></div>
           <div class="field"><label>Lugar</label><input type="text" id="c-lugar" value="${esc(c.lugar || "")}" /></div>
         </div>
         <div class="field"><label>Enlace mapa</label><input type="text" id="c-mapa" value="${esc(c.direccion_mapa || "")}" /></div>
+        <div class="field">
+          <label>Asistentes (uno por línea: nombre | contacto)</label>
+          <textarea id="c-asis" class="tall" placeholder="Juan | +53...&#10;María">${esc((Array.isArray(c.asistentes) ? c.asistentes : []).map((x) => typeof x === "object" ? `${x.nombre || x.name || ""}${x.contacto ? " | " + x.contacto : ""}` : String(x)).join("\n"))}</textarea>
+        </div>
       `;
     } else if (tipo === "encuesta") {
       const ops = Array.isArray(c.opciones) && c.opciones.length ? c.opciones : [{ id: 1, texto: "" }, { id: 2, texto: "" }];
+      const maxId = ops.reduce((m, o) => Math.max(m, Number(o.id || 0)), 0);
+      p.dataset.nextId = String(maxId + 1);
       p.innerHTML = `
         <div class="cfg-panel-title">Opciones de Encuesta</div>
         <div id="c-ops-wrap" style="display:flex;flex-direction:column;gap:6px;">
@@ -1071,51 +1960,96 @@
         <button type="button" class="btn btn-soft btn-sm" id="add-op">+ Agregar opción</button>
       `;
       $("add-op").addEventListener("click", () => {
-        const nextId = $("c-ops-wrap").children.length + 1;
+        const nextId = Number(p.dataset.nextId || 1);
+        p.dataset.nextId = String(nextId + 1);
         const inp = document.createElement("input");
         inp.type = "text";
         inp.className = "op-txt";
         inp.dataset.oid = String(nextId);
-        inp.placeholder = `Opción ${nextId}`;
+        inp.placeholder = `Opción`;
         $("c-ops-wrap").appendChild(inp);
+        markDirty();
       });
     } else if (tipo === "lanzamiento") {
       p.innerHTML = `
         <div class="cfg-panel-title">Cuenta Regresiva Lanzamiento</div>
         <div class="row2">
-          <div class="field"><label>Fecha lanzamiento</label><input type="text" id="c-flanz" value="${esc(c.fecha_lanzamiento || "")}" placeholder="2026-12-01T00:00:00Z" /></div>
+          <div class="field"><label>Fecha lanzamiento</label><input type="datetime-local" id="c-flanz" value="${esc(toInputDateTime(c.fecha_lanzamiento))}" /></div>
           <div class="field"><label>Producto ID</label><input type="text" id="c-pid" value="${esc(c.producto_id || "")}" /></div>
         </div>
       `;
     } else {
-      p.innerHTML = `<div class="cfg-panel-title">Sorteo</div><div style="font-size:0.8rem;color:var(--muted);">Configuración simple (config_json = null).</div>`;
+      p.innerHTML = `<div class="cfg-panel-title">Evento</div><div style="font-size:0.8rem;color:var(--muted);">Sin configuración adicional.</div>`;
     }
   }
 
-  function readCfgPanel(tipo) {
+  // ============ Parse helpers ============
+  function parseLineList(raw) {
+    return String(raw || "")
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const parts = line.split("|").map((x) => x.trim());
+        if (parts.length === 1) return { nombre: parts[0] };
+        return { nombre: parts[0], contacto: parts[1] || "" };
+      });
+  }
+
+  function readCfgPanel(tipo, existingCfg = null) {
+    if (tipo === "sorteo") {
+      const prev = existingCfg || {};
+      return {
+        ...prev,
+        max_participantes: Number($("c-maxparts")?.value || 500),
+        metodo: $("c-metodo")?.value || "aleatorio"
+      };
+    }
     if (tipo === "rifa") {
       return {
-        total_numeros: Number($("c-total")?.value || 100),
+        total_numeros: Math.min(Number($("c-total")?.value || 100), MAX_NUMEROS),
         precio_numero: Number($("c-precio")?.value || 0),
         moneda: ($("c-moneda")?.value || "CUP").trim(),
-        reservados: ($("c-res")?.value || "").split(",").map((x) => Number(x.trim())).filter((n) => Number.isInteger(n) && n > 0)
+        reservados: ($("c-res")?.value || "")
+          .split(",")
+          .map((x) => Number(x.trim()))
+          .filter((n) => Number.isInteger(n) && n > 0)
       };
     }
     if (tipo === "meta") {
-      return { meta_numero: Number($("c-mnum")?.value || 100), meta_actual: Number($("c-mact")?.value || 0) };
+      const raw = ($("c-mact")?.value || "").trim();
+      return {
+        meta_numero: Number($("c-mnum")?.value || 100),
+        meta_actual: raw === "" ? null : Number(raw),
+        aportes: parseLineList($("c-aportes")?.value).map((x) => ({ nombre: x.nombre, monto: Number(x.contacto || 0) }))
+      };
     }
     if (tipo === "premios") {
-      const premios = Array.from(document.querySelectorAll("#c-premios-wrap > div")).map((row, idx) => ({
-        pos: Number(row.querySelector(".pr-pos")?.value || idx + 1),
-        desc: (row.querySelector(".pr-desc")?.value || "").trim()
-      })).filter((x) => x.desc);
+      const premios = Array.from(document.querySelectorAll("#c-premios-wrap > div"))
+        .map((row, idx) => ({
+          pos: Number(row.querySelector(".pr-pos")?.value || idx + 1),
+          desc: (row.querySelector(".pr-desc")?.value || "").trim()
+        }))
+        .filter((x) => x.desc);
+      premios.forEach((p, i) => { p.pos = i + 1; });
       return { premios };
     }
     if (tipo === "concurso") {
-      return { tema: ($("c-tema")?.value || "").trim(), tipo_envio: ($("c-envio")?.value || "foto").trim() };
+      const prev = existingCfg || {};
+      return {
+        ...prev,
+        tema: ($("c-tema")?.value || "").trim(),
+        tipo_envio: ($("c-envio")?.value || "foto").trim(),
+        max_participantes: Number($("c-maxparts")?.value || 500)
+      };
     }
     if (tipo === "presencial") {
-      return { fecha_hora: ($("c-fh")?.value || "").trim(), lugar: ($("c-lugar")?.value || "").trim(), direccion_mapa: ($("c-mapa")?.value || "").trim() };
+      return {
+        fecha_hora: fromInputDateTime($("c-fh")?.value),
+        lugar: ($("c-lugar")?.value || "").trim(),
+        direccion_mapa: ($("c-mapa")?.value || "").trim(),
+        asistentes: parseLineList($("c-asis")?.value)
+      };
     }
     if (tipo === "encuesta") {
       const opciones = Array.from(document.querySelectorAll("#c-ops-wrap .op-txt")).map((inp, idx) => ({
@@ -1125,11 +2059,19 @@
       return { opciones };
     }
     if (tipo === "lanzamiento") {
-      return { fecha_lanzamiento: ($("c-flanz")?.value || "").trim(), producto_id: ($("c-pid")?.value || "").trim() || null };
+      return {
+        fecha_lanzamiento: fromInputDateTime($("c-flanz")?.value),
+        producto_id: ($("c-pid")?.value || "").trim() || null
+      };
     }
     return null;
   }
 
+  // ============ Dirty flag ============
+  function markDirty() { formDirty = true; }
+  function clearDirty() { formDirty = false; }
+
+  // ============ Form ============
   function openForm(ev = null) {
     $("modal-ev-title").textContent = ev ? "Editar evento" : "Crear evento";
     $("f-id").value = ev ? ev.id : "";
@@ -1140,22 +2082,28 @@
     $("f-img").value = ev ? ev.imagen_url || "" : "";
     $("f-reglas").value = ev ? ev.reglas || "" : "";
     $("f-wa").value = ev ? ev.whatsapp_mensaje || "" : "";
-    $("f-inicio").value = ev ? ev.fecha_inicio || "" : "";
-    $("f-fin").value = ev ? ev.fecha_fin || "" : "";
+    $("f-inicio").value = toInputDateTime(ev ? ev.fecha_inicio : "");
+    $("f-fin").value = toInputDateTime(ev ? ev.fecha_fin : "");
     $("f-orden").value = ev ? ev.orden ?? 0 : 0;
     $("f-activo").value = ev ? (ev.activo ? "1" : "0") : "1";
     renderCfgPanel($("f-tipo").value, ev ? getCfg(ev) : {});
+    clearDirty();
     $("modal-ev").classList.add("show");
     setTimeout(() => $("f-titulo").focus(), 40);
   }
 
-  function closeForm() { $("modal-ev").classList.remove("show"); }
+  function tryCloseForm() {
+    if (formDirty && !confirm("Hay cambios sin guardar. ¿Cerrar de todos modos?")) return;
+    clearDirty();
+    $("modal-ev").classList.remove("show");
+  }
 
+  // ============ Números rifa ============
   function openNums(ev) {
     if (!ev) return;
     currentRifa = ev;
     const c = getCfg(ev);
-    const total = Math.min(Number(c.total_numeros || 100), 500);
+    const total = Math.min(Number(c.total_numeros || 100), MAX_NUMEROS);
     selectedNums = new Set((c.reservados || []).map(Number));
     $("nums-title").textContent = `Reservados · ${ev.titulo}`;
     $("nums-grid").innerHTML = "";
@@ -1177,58 +2125,86 @@
 
   async function saveNums() {
     if (!currentRifa) return;
-    const c = getCfg(currentRifa);
-    c.reservados = Array.from(selectedNums).sort((a, b) => a - b);
+    const c0 = getCfg(currentRifa);
+    const total = Math.min(Number(c0.total_numeros || 100), MAX_NUMEROS);
+    if (selectedNums.size > total) {
+      showToast(`No puedes reservar ${selectedNums.size} números en una rifa de ${total}`, "err");
+      return;
+    }
+    c0.reservados = Array.from(selectedNums).sort((a, b) => a - b);
     try {
       $("save-nums").disabled = true;
-      await requestApi(`/eventos/${currentRifa.id}`, { method: "PUT", body: JSON.stringify({ config_json: c }) });
-      showToast("Números guardados");
+      await requestApi(`/eventos/${currentRifa.id}`, { method: "PUT", body: JSON.stringify({ config_json: c0 }) });
+      showToast("Números guardados", "ok");
       closeNums();
       await loadAll();
     } catch (err) {
-      showToast(err.message, true);
+      showToast(err.message, "err");
     } finally {
       $("save-nums").disabled = false;
     }
   }
 
+  function exportNumsCsv() {
+    if (!currentRifa) return;
+    const nums = Array.from(selectedNums).sort((a, b) => a - b);
+    const csv = "numero\n" + nums.join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `rifa_${currentRifa.id}_reservados.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ============ Acciones ============
   async function toggleActive(id) {
     const ev = items.find((x) => x.id === id);
     if (!ev) return;
     try {
       await requestApi(`/eventos/${id}`, { method: "PUT", body: JSON.stringify({ activo: ev.activo ? 0 : 1 }) });
-      showToast("Estado actualizado");
+      showToast("Estado actualizado", "ok");
       await loadAll();
     } catch (err) {
-      showToast(err.message, true);
+      showToast(err.message, "err");
     }
   }
 
   async function removeEv(id) {
-    if (!confirm("¿Eliminar este evento?")) return;
+    if (!confirm("¿Eliminar este evento? Se borrarán también los votos asociados.")) return;
     try {
       await requestApi(`/eventos/${id}`, { method: "DELETE" });
-      showToast("Evento eliminado");
+      showToast("Evento eliminado", "ok");
       await loadAll();
     } catch (err) {
-      showToast(err.message, true);
+      showToast(err.message, "err");
     }
   }
 
   async function loadAll() {
+    if (currentLoadAbort) currentLoadAbort.abort();
+    currentLoadAbort = new AbortController();
     try {
-      const data = await requestApi("/eventos?all=1");
+      const data = await requestApi("/eventos?all=1", { signal: currentLoadAbort.signal });
       items = Array.isArray(data.eventos) ? data.eventos : (Array.isArray(data) ? data : []);
+      visibleCount = PAGE_SIZE;
       renderList();
     } catch (err) {
+      if (err.name === "AbortError") return;
       $("grid").innerHTML = `<div class="card" style="color:var(--err-text);">${esc(err.message)}</div>`;
     }
   }
 
+  // ============ Submit form ============
   $("form-ev").addEventListener("submit", async (e) => {
     e.preventDefault();
     const id = $("f-id").value;
     const tipo = $("f-tipo").value;
+    const evActual = id ? items.find(x => x.id === Number(id)) : null;
+    const existingCfg = evActual ? getCfg(evActual) : null;
+    const cfg = readCfgPanel(tipo, existingCfg);
+
     const payload = {
       titulo: $("f-titulo").value.trim(),
       tipo,
@@ -1237,55 +2213,88 @@
       imagen_url: $("f-img").value.trim() || null,
       reglas: $("f-reglas").value.trim() || null,
       whatsapp_mensaje: $("f-wa").value.trim() || null,
-      fecha_inicio: $("f-inicio").value.trim() || null,
-      fecha_fin: $("f-fin").value.trim() || null,
+      fecha_inicio: fromInputDateTime($("f-inicio").value),
+      fecha_fin: fromInputDateTime($("f-fin").value),
       orden: Number($("f-orden").value || 0),
       activo: Number($("f-activo").value),
-      config_json: readCfgPanel(tipo)
+      config_json: cfg
     };
+
+    if (tipo === "rifa") {
+      if (cfg.reservados.some((n) => n > cfg.total_numeros)) {
+        showToast("Hay números reservados mayores al total", "err");
+        return;
+      }
+    }
+    if (tipo === "encuesta" && cfg.opciones.length < 2) {
+      showToast("La encuesta necesita al menos 2 opciones", "err");
+      return;
+    }
 
     try {
       $("submit-ev").disabled = true;
       if (id) {
         await requestApi(`/eventos/${id}`, { method: "PUT", body: JSON.stringify(payload) });
-        showToast("Evento actualizado");
+        showToast("Evento actualizado", "ok");
       } else {
         await requestApi("/eventos", { method: "POST", body: JSON.stringify(payload) });
-        showToast("Evento creado");
+        showToast("Evento creado", "ok");
       }
-      closeForm();
+      clearDirty();
+      $("modal-ev").classList.remove("show");
       await loadAll();
     } catch (err) {
-      showToast(err.message, true);
+      showToast(err.message, "err");
     } finally {
       $("submit-ev").disabled = false;
     }
   });
 
-  $("f-tipo").addEventListener("change", () => renderCfgPanel($("f-tipo").value, {}));
+  // ============ Wire UI global ============
+  $("f-tipo").addEventListener("change", () => {
+    renderCfgPanel($("f-tipo").value, {});
+    markDirty();
+  });
+
+  $("form-ev").addEventListener("input", markDirty);
+  $("form-ev").addEventListener("change", markDirty);
+
   $("btn-create").addEventListener("click", () => openForm(null));
   $("btn-reload").addEventListener("click", loadAll);
-  $("close-ev").addEventListener("click", closeForm);
-  $("cancel-ev").addEventListener("click", closeForm);
+  $("close-ev").addEventListener("click", tryCloseForm);
+  $("cancel-ev").addEventListener("click", tryCloseForm);
   $("close-nums").addEventListener("click", closeNums);
   $("cancel-nums").addEventListener("click", closeNums);
   $("save-nums").addEventListener("click", saveNums);
+  $("export-nums").addEventListener("click", exportNumsCsv);
   $("close-res").addEventListener("click", closeResults);
   $("cancel-res").addEventListener("click", closeResults);
   $("refresh-res").addEventListener("click", () => currentResEvent && openResults(currentResEvent.id));
-  $("q-search").addEventListener("input", renderList);
-  $("q-estado").addEventListener("change", renderList);
+  $("q-search").addEventListener("input", () => { visibleCount = PAGE_SIZE; renderList(); });
+  $("q-estado").addEventListener("change", () => { visibleCount = PAGE_SIZE; renderList(); });
+  $("btn-load-more").addEventListener("click", () => { visibleCount += PAGE_SIZE; renderList(); });
 
   $("btn-save-url").addEventListener("click", () => {
     try { localStorage.setItem(STORAGE_KEY, getUrl()); } catch {}
-    showToast("URL guardada");
+    showToast("URL guardada", "ok");
     loadAll();
   });
 
+  // ============ Subir imagen ============
   $("btn-subir").addEventListener("click", () => $("inp-file").click());
   $("inp-file").addEventListener("change", async () => {
     const file = $("inp-file").files[0];
     if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showToast("El archivo debe ser una imagen", "err");
+      $("inp-file").value = "";
+      return;
+    }
+    if (file.size > MAX_IMG_MB * 1024 * 1024) {
+      showToast(`La imagen supera ${MAX_IMG_MB} MB`, "err");
+      $("inp-file").value = "";
+      return;
+    }
     try {
       showToast("Subiendo imagen...");
       const fd = new FormData();
@@ -1294,14 +2303,24 @@
       const data = await res.json();
       if (!res.ok || !data.url) throw new Error(data.error || "Error al subir");
       $("f-img").value = data.url;
-      showToast("Imagen subida");
+      markDirty();
+      showToast("Imagen subida", "ok");
     } catch (err) {
-      showToast(err.message, true);
+      showToast(err.message, "err");
     } finally {
       $("inp-file").value = "";
     }
   });
 
+  // ============ beforeunload ============
+  window.addEventListener("beforeunload", (e) => {
+    if (formDirty) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+
+  // ============ Init ============
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) $("api-base").value = saved;

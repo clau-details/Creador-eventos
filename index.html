@@ -353,6 +353,141 @@
     border-color: var(--accent-hover);
   }
 
+  /* ===== ESTILOS PARA RESULTADOS ===== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 8px;
+  }
+
+  .stat-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .stat-box .num {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--accent-text);
+    line-height: 1.1;
+  }
+
+  .stat-box .lbl {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 0.76rem;
+    color: var(--muted);
+    align-items: center;
+  }
+
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    display: inline-block;
+  }
+  .dot.free { background: #fff; }
+  .dot.taken { background: var(--accent); border-color: var(--accent-hover); }
+
+  .res-num {
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .res-num.taken {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent-hover);
+  }
+
+  .op-row { display: flex; flex-direction: column; gap: 4px; }
+  .op-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .op-head .pct { color: var(--accent-text); }
+  .bar-bg {
+    height: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #0284c7);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .meta-big {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--accent-text);
+    text-align: center;
+  }
+  .meta-sub {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .info-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 0.84rem;
+  }
+  .info-item .k { color: var(--muted); font-weight: 700; }
+  .info-item .v { color: var(--text); font-weight: 700; text-align: right; word-break: break-word; }
+
+  .empty-msg {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.86rem;
+    padding: 18px 8px;
+  }
+
   .toast {
     position: fixed;
     bottom: 18px;
@@ -520,6 +655,21 @@
   </div>
 </div>
 
+<!-- Modal RESULTADOS -->
+<div class="modal-bg" id="modal-res">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div class="modal-top">
+      <h2 id="res-title">Resultados</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="close-res">✕</button>
+    </div>
+    <div class="modal-cnt" id="res-body"></div>
+    <div class="modal-ft">
+      <button type="button" class="btn btn-ghost" id="cancel-res">Cerrar</button>
+      <button type="button" class="btn btn-soft" id="refresh-res">↻ Actualizar</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -534,6 +684,8 @@
   let activeTipo = "all";
   let currentRifa = null;
   let selectedNums = new Set();
+  let currentResEvent = null;
+  let currentResVotos = null;  // ← votos de la API
 
   const $ = (id) => document.getElementById(id);
 
@@ -612,6 +764,10 @@
     return ev.premio ? `Premio: ${ev.premio}` : "Sorteo";
   }
 
+  function muestraResultados(tipo) {
+    return ["rifa", "encuesta", "meta", "premios", "concurso", "presencial", "lanzamiento"].includes(tipo);
+  }
+
   function renderList() {
     const q = ($("q-search").value || "").trim().toLowerCase();
     const st = $("q-estado").value;
@@ -644,6 +800,7 @@
             <p>${esc(ev.descripcion || "Sin descripción")}</p>
             <div class="ev-cfg">${esc(summarizeCfg(ev))}</div>
             <div class="ev-actions">
+              ${muestraResultados(ev.tipo) ? `<button type="button" class="btn btn-primary btn-sm" data-res="${ev.id}">📊 Ver resultados</button>` : ""}
               <button type="button" class="btn btn-soft btn-sm" data-edit="${ev.id}">Editar</button>
               <button type="button" class="btn btn-ghost btn-sm" data-act="${ev.id}">${on ? "Desactivar" : "Activar"}</button>
               ${ev.tipo === "rifa" ? `<button type="button" class="btn btn-soft btn-sm" data-nums="${ev.id}">Números</button>` : ""}
@@ -658,7 +815,198 @@
     $("grid").querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => toggleActive(Number(b.dataset.act))));
     $("grid").querySelectorAll("[data-nums]").forEach((b) => b.addEventListener("click", () => openNums(items.find((x) => x.id === Number(b.dataset.nums)))));
     $("grid").querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => removeEv(Number(b.dataset.del))));
+    $("grid").querySelectorAll("[data-res]").forEach((b) => b.addEventListener("click", () => openResults(Number(b.dataset.res))));
   }
+
+  // ================= RESULTADOS =================
+
+  async function openResults(id) {
+    const ev = items.find((x) => x.id === id);
+    if (!ev) return;
+    currentResEvent = ev;
+    currentResVotos = null;
+    $("res-title").textContent = `Resultados · ${ev.titulo}`;
+    $("res-body").innerHTML = `<div class="empty-msg">Cargando resultados...</div>`;
+    $("modal-res").classList.add("show");
+
+    // Recargar el evento desde la API: trae el evento + votos actualizados
+    try {
+      const data = await requestApi(`/eventos/${id}`);
+      if (data.evento) {
+        const idx = items.findIndex((x) => x.id === id);
+        if (idx >= 0) items[idx] = { ...items[idx], ...data.evento };
+        currentResEvent = items[idx];
+      }
+      // La API devuelve los votos en "votos" (total_votos, por_opcion, mi_voto)
+      if (data.votos) currentResVotos = data.votos;
+    } catch (err) {
+      // Si falla, mostramos igual con los datos locales
+      console.warn("No se pudo recargar evento:", err);
+    }
+
+    renderResults(currentResEvent, currentResVotos);
+  }
+
+  function renderResults(ev, votosApi) {
+    const c = getCfg(ev);
+    const body = $("res-body");
+    let html = "";
+
+    if (ev.tipo === "rifa") {
+      const total = Math.min(Number(c.total_numeros || 100), 1000);
+      const reservadosArr = Array.isArray(c.reservados) ? c.reservados.map(Number) : [];
+      const reservadosSet = new Set(reservadosArr);
+      const precio = Number(c.precio_numero || 0);
+      const moneda = c.moneda || "CUP";
+      const disponibles = total - reservadosSet.size;
+      const recaudado = reservadosSet.size * precio;
+
+      html += `
+        <div class="stats-grid">
+          <div class="stat-box"><div class="num">${total}</div><div class="lbl">Total</div></div>
+          <div class="stat-box"><div class="num" style="color:var(--accent)">${reservadosSet.size}</div><div class="lbl">Reservados</div></div>
+          <div class="stat-box"><div class="num" style="color:var(--ok-text)">${disponibles}</div><div class="lbl">Disponibles</div></div>
+          <div class="stat-box"><div class="num">${recaudado}</div><div class="lbl">${esc(moneda)}</div></div>
+        </div>
+        <div class="legend">
+          <span><i class="dot free"></i> Disponible</span>
+          <span><i class="dot taken"></i> Reservado</span>
+        </div>
+        <div class="nums-grid" id="res-nums"></div>
+      `;
+      body.innerHTML = html;
+
+      const grid = $("res-nums");
+      for (let i = 1; i <= total; i++) {
+        const d = document.createElement("div");
+        d.className = "res-num" + (reservadosSet.has(i) ? " taken" : "");
+        d.textContent = i;
+        grid.appendChild(d);
+      }
+      return;
+    }
+
+    if (ev.tipo === "encuesta") {
+      const opciones = Array.isArray(c.opciones) ? c.opciones : [];
+      // ← AQUÍ EL CAMBIO CLAVE: leer de votosApi.por_opcion (lo que devuelve el Worker)
+      const porOpcion = (votosApi && votosApi.por_opcion) ? votosApi.por_opcion : {};
+      const totalVotos = (votosApi && votosApi.total_votos) ? votosApi.total_votos
+        : Object.values(porOpcion).reduce((a, b) => a + Number(b || 0), 0);
+
+      html += `
+        <div class="stats-grid">
+          <div class="stat-box"><div class="num">${totalVotos}</div><div class="lbl">Votos totales</div></div>
+          <div class="stat-box"><div class="num">${opciones.length}</div><div class="lbl">Opciones</div></div>
+        </div>
+      `;
+
+      if (!opciones.length) {
+        html += `<div class="empty-msg">Esta encuesta no tiene opciones configuradas.</div>`;
+      } else if (totalVotos === 0) {
+        html += `<div class="empty-msg">Aún no hay votos registrados.</div>`;
+      } else {
+        html += `<div style="display:flex;flex-direction:column;gap:10px;">`;
+        opciones.forEach((o) => {
+          const n = Number(porOpcion[o.id] || 0);
+          const pct = totalVotos ? Math.round((n / totalVotos) * 100) : 0;
+          html += `
+            <div class="op-row">
+              <div class="op-head">
+                <span>${esc(o.texto || "(sin texto)")}</span>
+                <span class="pct">${n} · ${pct}%</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+      body.innerHTML = html;
+      return;
+    }
+
+    if (ev.tipo === "meta") {
+      const meta = Number(c.meta_numero || 100);
+      const actual = Number(c.meta_actual || 0);
+      const pct = meta ? Math.min(100, Math.round((actual / meta) * 100)) : 0;
+      body.innerHTML = `
+        <div class="meta-big">${actual} / ${meta}</div>
+        <div class="meta-sub">${pct}% de la meta alcanzada</div>
+        <div class="bar-bg" style="height:20px;"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="stats-grid" style="margin-top:10px;">
+          <div class="stat-box"><div class="num">${Math.max(0, meta - actual)}</div><div class="lbl">Faltan</div></div>
+          <div class="stat-box"><div class="num">${pct}%</div><div class="lbl">Progreso</div></div>
+        </div>
+      `;
+      return;
+    }
+
+    if (ev.tipo === "premios") {
+      const premios = Array.isArray(c.premios) ? c.premios : [];
+      if (!premios.length) {
+        body.innerHTML = `<div class="empty-msg">Este evento no tiene premios configurados.</div>`;
+        return;
+      }
+      body.innerHTML = `
+        <div class="stats-grid">
+          <div class="stat-box"><div class="num">${premios.length}</div><div class="lbl">Premios</div></div>
+        </div>
+        <div class="info-list">
+          ${premios.map((p) => `
+            <div class="info-item">
+              <span class="k">#${esc(p.pos)}</span>
+              <span class="v">${esc(p.desc || "-")}</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      return;
+    }
+
+    if (ev.tipo === "concurso") {
+      body.innerHTML = `
+        <div class="info-list">
+          <div class="info-item"><span class="k">Tema</span><span class="v">${esc(c.tema || "-")}</span></div>
+          <div class="info-item"><span class="k">Tipo de envío</span><span class="v">${esc(c.tipo_envio || "-")}</span></div>
+          <div class="info-item"><span class="k">Participantes</span><span class="v">${Array.isArray(c.participantes) ? c.participantes.length : 0}</span></div>
+        </div>
+        <div class="empty-msg">Los participantes se leen de <code>config.participantes</code>.</div>
+      `;
+      return;
+    }
+
+    if (ev.tipo === "presencial") {
+      body.innerHTML = `
+        <div class="info-list">
+          <div class="info-item"><span class="k">Fecha y hora</span><span class="v">${esc(c.fecha_hora || "-")}</span></div>
+          <div class="info-item"><span class="k">Lugar</span><span class="v">${esc(c.lugar || "-")}</span></div>
+          <div class="info-item"><span class="k">Mapa</span><span class="v">${esc(c.direccion_mapa || "-")}</span></div>
+          <div class="info-item"><span class="k">Asistentes</span><span class="v">${Array.isArray(c.asistentes) ? c.asistentes.length : 0}</span></div>
+        </div>
+      `;
+      return;
+    }
+
+    if (ev.tipo === "lanzamiento") {
+      body.innerHTML = `
+        <div class="info-list">
+          <div class="info-item"><span class="k">Fecha lanzamiento</span><span class="v">${esc(c.fecha_lanzamiento || "-")}</span></div>
+          <div class="info-item"><span class="k">Producto ID</span><span class="v">${esc(c.producto_id || "-")}</span></div>
+        </div>
+      `;
+      return;
+    }
+
+    body.innerHTML = `<div class="empty-msg">Este tipo de evento no tiene resultados configurables.</div>`;
+  }
+
+  function closeResults() {
+    $("modal-res").classList.remove("show");
+    currentResEvent = null;
+    currentResVotos = null;
+  }
+
+  // ==============================================
 
   function renderCfgPanel(tipo, c = {}) {
     const p = $("cfg-panel");
@@ -922,6 +1270,9 @@
   $("close-nums").addEventListener("click", closeNums);
   $("cancel-nums").addEventListener("click", closeNums);
   $("save-nums").addEventListener("click", saveNums);
+  $("close-res").addEventListener("click", closeResults);
+  $("cancel-res").addEventListener("click", closeResults);
+  $("refresh-res").addEventListener("click", () => currentResEvent && openResults(currentResEvent.id));
   $("q-search").addEventListener("input", renderList);
   $("q-estado").addEventListener("change", renderList);
 
